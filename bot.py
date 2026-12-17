@@ -47,7 +47,11 @@ def make_daily_report():
         n += 1
         report += f"🔥 إشارة {n}/3 - {sig['name']} - {sig['price']}\n"
         report += f"الترند 4H: {sig['trend']}\n"
-        report += f"✅ {sig['action']} من {sig['entry']}\nستوب: {sig['sl']} | TP1: {sig['tp1']} | TP2: {sig['tp2']} | TP3: {sig['tp3']}\n\n"
+        report += f"✅ {sig['action']} من {sig['entry']}\n"
+        report += f"⛔ ستوب: {sig['sl']}\n"
+        report += f"🎯 TP1: {sig['tp1']}\n"
+        report += f"🎯 TP2: {sig['tp2']}\n"
+        report += f"🎯 TP3: {sig['tp3']}\n\n"
     if n == 0:
         report += "ما قدرتش نجيب الأسعار دابا، نعاود من بعد.\n"
     report += "⚠️ مخاطرة 1% فقط."
