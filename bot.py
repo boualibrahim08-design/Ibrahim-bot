@@ -2,8 +2,8 @@ import requests
 import yfinance as yf
 from datetime import datetime
 
-TELEGRAM_TOKEN = "9298949134:AAG3Z8C6V2zCGDDnXesYw0sx_25vhgxaF1s"
-CHAT_ID = "7253847663"
+TELEGRAM_TOKEN = "7et TOKEN dyalek hna"
+CHAT_ID = "7et CHAT ID dyalek hna"
 
 def send_telegram(text):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
@@ -24,12 +24,13 @@ def analyze_pair(symbol, name):
             return None
         fib_618 = high - diff * 0.618
         fib_382 = high - diff * 0.382
+        fib_786 = high - diff * 0.786
         sma = float(data['Close'].tail(20).mean())
         trend = "طالع ⬆️" if last > sma else "هابط ⬇️"
         if trend == "طالع ⬆️":
             action, entry, sl, tp1, tp2, tp3 = "شري BUY", fib_618, low - diff*0.02, fib_382, high, high + diff*0.5
         else:
-            action, entry, sl, tp1, tp2, tp3 = "بيع SELL", fib_618, high + diff*0.02, fib_382, low, low - diff*0.5
+            action, entry, sl, tp1, tp2, tp3 = "بيع SELL", fib_618, high + diff*0.02, fib_786, low, low - diff*0.5
         return {"name": name, "trend": trend, "price": round(last,2), "action": action, "entry": round(entry,2), "sl": round(sl,2), "tp1": round(tp1,2), "tp2": round(tp2,2), "tp3": round(tp3,2)}
     except Exception as e:
         print(f"Erreur {name}: {e}")
