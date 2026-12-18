@@ -68,7 +68,7 @@ def analyze_pair(sym, name):
         rr = "1:3"
         lot = 0.01
         reason = "Trend tale3 w RSI mzyan"
-    elif score <= 30 or rsi > 72:
+    elif rsi > 72:
         decision = "KHROJ"
         action = "KHROJ"
         entry = round(price, 2)
@@ -78,7 +78,7 @@ def analyze_pair(sym, name):
         tp3 = 0
         rr = "-"
         lot = 0
-        reason = "Souk skhoun bzaf wla trend habet - khroj"
+        reason = "Souk skhoun bzaf - RSI > 72 - khroj"
     else:
         decision = "MA DKHOLCH"
         action = "TSSENA"
