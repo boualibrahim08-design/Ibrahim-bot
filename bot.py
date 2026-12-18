@@ -111,3 +111,32 @@ def analyze_pair(symbol, name):
 
 def make_daily_report():
         pairs = [("EURUSD=X", "EUR/USD"), ("GC=F", "GOLD"), ("BTC-USD", "BTC")]
+    hour = datetime.now().hour
+    if hour == 7:
+        titre = "☀️ تقرير الصباح - قرار اليوم"
+    else:
+        titre = f"👀 مراقبة - {hour}:00 - واش نبقى داخل ولا نخرج؟"
+    report = f"🤖 {titre} - {datetime.now().strftime('%d/%m/%Y %H:%M')}\n\n"
+    for sym, name in pairs:
+        sig = analyze_pair(sym, name)
+        if not sig:
+            continue
+        if sig["decision"] == "DKHOL":
+            report += f"✅ DKHOL - {sig['name']} - {sig['price']}\n"
+            report += f"الترند: {sig['trend']} | RSI: {sig['rsi']} | Score: {sig['score']}/100 | R:R: {sig['rr']}\n"
+            report += f"👉 {sig['action']} من {sig['entry']}\n⛔ ستوب: {sig['sl']}\n🎯 TP1: {sig['tp1']} | TP2: {sig['tp2']} | TP3: {sig['tp3']}\n📦 Lot: {sig['lot']}\n"
+            report += "دخل دابا، و حط الستوب و TP فالمنصة.\n\n"
+        elif sig["decision"] == "KHROJ":
+            report += f"🔴 KHROJ - {sig['name']} - {sig['price']} | RSI: {sig['rsi']}\n"
+            report += f"⚠️ {sig['reason']}\n"
+            report += "إلا كنت داخل فصفقة، سكرها دابا.\nإلا ما كنتش داخل، ما تدخلش.\n\n"
+        else:
+            report += f"⛔ MA DKHOLCH - {sig['name']} - {sig['price']} | RSI: {sig['rsi']}\n"
+            report += f"علاش: {sig['reason']}\n"
+            report += "خلي فلوسك فجيبك اليوم.\n\n"
+    report += "⚠️ البوت كيقرر على حساب التحليل، ولكن القرار الأخير ديالك. مخاطرة 1% فقط."
+    return report
+
+if __name__ == "__main__":
+    send_telegram(make_daily_report())
+    print("تم ✅")
