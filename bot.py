@@ -3,6 +3,7 @@ import yfinance as yf
 import pandas as pd
 import numpy as np
 import requests
+import json
 from datetime import datetime
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
@@ -59,58 +60,79 @@ def analyze_pair(sym, name):
         score -= 10
     if score >= 65 and trend == "SAA3ID":
         decision = "DKHOL"
-        action = "ACHAT"
         entry = round(price, 2)
         sl = round(price - atr * 1.5, 2)
         tp1 = round(price + atr * 1.5, 2)
         tp2 = round(price + atr * 3, 2)
         tp3 = round(price + atr * 4.5, 2)
-        rr = "1:3"
-        lot = 0.01
-        reason = "Trend tale3 w RSI mzyan"
     elif rsi > 72:
         decision = "KHROJ"
-        action = "KHROJ"
         entry = round(price, 2)
         sl = 0
         tp1 = 0
         tp2 = 0
         tp3 = 0
-        rr = "-"
-        lot = 0
-        reason = "Souk skhoun bzaf - RSI > 72 - khroj"
     else:
         decision = "MA DKHOLCH"
-        action = "TSSENA"
         entry = round(price, 2)
         sl = 0
         tp1 = 0
         tp2 = 0
         tp3 = 0
-        rr = "-"
-        lot = 0
-        reason = "Makanch signal wadeh - tsena"
-    return {"name": name, "price": round(price, 2), "trend": trend, "rsi": round(rsi, 1), "score": score, "decision": decision, "action": action, "entry": entry, "sl": sl, "tp1": tp1, "tp2": tp2, "tp3": tp3, "rr": rr, "lot": lot, "reason": reason}
+    return {"name": name, "sym": sym, "price": round(price, 2), "trend": trend, "rsi": round(rsi, 1), "score": score, "decision": decision, "entry": entry, "sl": sl, "tp1": tp1, "tp2": tp2, "tp3": tp3}
+
+def check_old_signals():
+    if not os.path.exists("signals.json"):
+        return ""
+    try:
+        with open("signals.json", "r") as f:
+            old = json.load(f)
+    except:
+        return ""
+    if not old:
+        return ""
+    msg = "📊 RAPPORT 24H - Natija dyal l bare7:\n\n"
+    wins = 0
+    losses = 0
+    for s in old:
+        df = get_data(s["sym"])
+        if df is None:
+            continue
+        now_price = float(df["Close"].iloc[-1])
+        name = s["name"]
+        if now_price >= s["tp1"] and s["tp1"] > 0:
+            msg += f"🎉 MABROUK! {name} drb TP1! Dkhelti men {s['entry']} w wsel {now_price}\n"
+            wins += 1
+        elif now_price <= s["sl"] and s["sl"] > 0:
+            msg += f"❌ {name} drb SL. Dkhelti men {s['entry']} w nzel l {now_price}\n"
+            losses += 1
+        else:
+            msg += f"⏳ {name} mazal khdam - Dkhelti men {s['entry']}, daba {now_price}\n"
+    msg += f"\n✅ RAB7IN: {wins} | ❌ KHASRIN: {losses}\n\n---\n\n"
+    return msg
 
 def make_daily_report():
-    pairs = [("EURUSD=X", "EUR/USD"), ("GC=F", "GOLD"), ("BTC-USD", "BTC")]
+    pairs = [("EURUSD=X", "EUR/USD"), ("GC=F", "GOLD"), ("BTC-USD", "BTC"), ("YM=F", "US30"), ("NQ=F", "NAS100")]
     hour = datetime.now().hour
-    titre = "Tقرير الصباح" if hour == 7 else f"مراقبة - {hour}:00"
-    report = f"🤖 {titre} - {datetime.now().strftime('%d/%m/%Y %H:%M')}\n\n"
+    titre = "Tقرير الصباح - DKHOL T9IL" if hour == 7 else f"مراقبة لعشية - {hour}:00 - KHfIF"
+    report = check_old_signals()
+    report += f"🤖 {titre} - {datetime.now().strftime('%d/%m/%Y %H:%M')}\n\n"
+    new_signals = []
     for sym, name in pairs:
         sig = analyze_pair(sym, name)
         if not sig:
             continue
         if sig["decision"] == "DKHOL":
             report += f"✅ DKHOL - {sig['name']} - {sig['price']}\n"
-            report += f"Trend: {sig['trend']} | RSI: {sig['rsi']} | Score: {sig['score']}/100 | R:R: {sig['rr']}\n"
-            report += f"👉 {sig['action']} men {sig['entry']}\n⛔ Stop: {sig['sl']}\n🎯 TP1: {sig['tp1']} | TP2: {sig['tp2']} | TP3: {sig['tp3']}\n📦 Lot: {sig['lot']}\n\n"
+            report += f"Trend: {sig['trend']} | RSI: {sig['rsi']} | Score: {sig['score']}/100\n"
+            report += f"👉 ACHAT men {sig['entry']}\n⛔ Stop: {sig['sl']}\n🎯 TP1: {sig['tp1']} | TP2: {sig['tp2']} | TP3: {sig['tp3']}\n\n"
+            new_signals.append(sig)
         elif sig["decision"] == "KHROJ":
-            report += f"🔴 KHROJ - {sig['name']} - {sig['price']} | RSI: {sig['rsi']}\n"
-            report += f"⚠️ {sig['reason']}\n\n"
+            report += f"🔴 KHROJ - {sig['name']} - {sig['price']} | RSI: {sig['rsi']}\n\n"
         else:
-            report += f"⛔ MA DKHOLCH - {sig['name']} - {sig['price']} | RSI: {sig['rsi']}\n"
-            report += f"3lach: {sig['reason']}\n\n"
+            report += f"⛔ MA DKHOLCH - {sig['name']} - {sig['price']} | RSI: {sig['rsi']}\n\n"
+    with open("signals.json", "w") as f:
+        json.dump(new_signals, f)
     report += "⚠️ Bot kay9arar 3la 7sab ta7lil, walakin l9arar lakher dyalek. Mkhatra 1% fa9at."
     return report
 
