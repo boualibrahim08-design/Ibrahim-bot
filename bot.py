@@ -2,8 +2,7 @@ import requests
 import yfinance as yf
 from datetime import datetime
 
-TELEGRAM_TOKEN = "
-9298949134:AAGrn_vG2FdrgG_4Cl3ZtBm1dn6aJ9csagY"
+TELEGRAM_TOKEN = "9298949134:AAGrn_vG2FdrgG_4Cl3ZtBm1dn6aJ9csagY"
 CHAT_ID = "7253847663"
 
 def send_telegram(text):
