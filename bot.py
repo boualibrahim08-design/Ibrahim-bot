@@ -1,48 +1,429 @@
+import io
+import json
 import os
-import yfinance as yf
+from datetime import datetime, timezone
+
 import pandas as pd
 import requests
+import yfinance as yf
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+CHAT_ID = os.getenv("CHAT_ID")
+REPORT_HOUR = int(os.getenv("REPORT_HOUR", "23"))
+STATE_FILE = os.getenv("STATE_FILE", "last_signals.json")
+MIN_SCORE = int(os.getenv("MIN_SCORE", "80"))
 
-CHAT_IDS = ["7253847663", "1482218980"]
+# (symbol, display_name, price_decimals)
+PAIRS = [
+    ("EURUSD=X", "EUR/USD", 5),
+    ("GC=F", "GOLD", 2),
+    ("BTC-USD", "BTC", 2),
+    ("YM=F", "US30", 2),
+    ("NQ=F", "NAS100", 2),
+]
 
-def send_to_all(msg):
-    url = "https://api.telegram.org/bot" + TELEGRAM_TOKEN + "/sendMessage"
-    for chat_id in CHAT_IDS:
-        requests.post(url, data={"chat_id": chat_id, "text": msg})
+
+def send_telegram(msg):
+    if not TELEGRAM_TOKEN or not CHAT_ID:
+        print("Error: TELEGRAM_TOKEN wla CHAT_ID ma m7totinch f env.")
+        return False
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    try:
+        r = requests.post(url, data={"chat_id": CHAT_ID, "text": msg}, timeout=20)
+        r.raise_for_status()
+        return True
+    except requests.RequestException as exc:
+        print(f"Telegram sendMessage error: {exc}")
+        return False
+
+
+def send_telegram_photo(photo_bytes, caption):
+    if not TELEGRAM_TOKEN or not CHAT_ID:
+        print("Error: TELEGRAM_TOKEN wla CHAT_ID ma m7totinch f env.")
+        return False
+    if not photo_bytes:
+        return send_telegram(caption)
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto"
+    files = {"photo": ("chart.png", photo_bytes)}
+    data = {"chat_id": CHAT_ID, "caption": caption[:1024]}
+    try:
+        r = requests.post(url, files=files, data=data, timeout=30)
+        r.raise_for_status()
+        return True
+    except requests.RequestException as exc:
+        print(f"Telegram sendPhoto error: {exc}")
+        return False
+
+
+def load_state():
+    if not os.path.exists(STATE_FILE):
+        return {}
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_state(state):
+    try:
+        with open(STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(state, f, indent=2)
+    except OSError as exc:
+        print(f"State save error: {exc}")
+
+
+def normalize_df(df):
+    if df is None or df.empty:
+        return df
+    if isinstance(df.columns, pd.MultiIndex):
+        df = df.copy()
+        df.columns = df.columns.get_level_values(0)
+    return df.dropna(subset=["Close", "High", "Low"])
+
 
 def get_rsi(prices, period=14):
     delta = prices.diff()
-    gain = delta.where(delta > 0, 0).rolling(period).mean()
-    loss = -delta.where(delta < 0, 0).rolling(period).mean()
-    rs = gain / loss
-    return (100 - (100 / (1 + rs))).iloc[-1]
+    gain = delta.clip(lower=0).rolling(period).mean()
+    loss = (-delta.clip(upper=0)).rolling(period).mean()
+    last_gain = float(gain.iloc[-1])
+    last_loss = float(loss.iloc[-1])
+    if last_loss == 0:
+        return 100.0 if last_gain > 0 else 50.0
+    rs = last_gain / last_loss
+    return 100.0 - (100.0 / (1.0 + rs))
 
-PAIRS = [("EURUSD=X", "EUR/USD"), ("GC=F", "GOLD"), ("BTC-USD", "BTC"), ("^DJI", "US30"), ("^NDX", "NAS100")]
 
-def check_all():
-    for sym, name in PAIRS:
+def get_atr(df, period=14):
+    high = df["High"]
+    low = df["Low"]
+    prev_close = df["Close"].shift(1)
+    tr = pd.concat(
+        [
+            high - low,
+            (high - prev_close).abs(),
+            (low - prev_close).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    return float(tr.rolling(period).mean().iloc[-1])
+
+
+def evaluate_signal(closed_df, decimals=2):
+    """Evaluate closed candles for a BUY or SELL setup with consistent scoring."""
+    if closed_df is None or len(closed_df) < 55:
+        return None
+
+    close = closed_df["Close"]
+    price = float(close.iloc[-1])
+    ma20 = float(close.rolling(20).mean().iloc[-1])
+    ma50 = float(close.rolling(50).mean().iloc[-1])
+    rsi = float(get_rsi(close))
+    atr = float(get_atr(closed_df))
+
+    if pd.isna(ma20) or pd.isna(ma50) or pd.isna(rsi) or pd.isna(atr) or atr <= 0:
+        return None
+
+    # Exclude the signal candle itself so a breakout is actually possible
+    prev_high = float(closed_df["High"].iloc[-21:-1].max())
+    prev_low = float(closed_df["Low"].iloc[-21:-1].min())
+
+    has_volume = False
+    vol = 0.0
+    vol_avg = 0.0
+    if "Volume" in closed_df.columns:
+        vol_series = closed_df["Volume"].fillna(0)
+        vol = float(vol_series.iloc[-1])
+        vol_avg = float(vol_series.iloc[-21:-1].mean())
+        has_volume = vol_avg > 0
+
+    # --- BUY conditions ---
+    buy_checks = [
+        (ma20 > ma50, "MA20 > MA50 ✅"),
+        (price > ma20 and price > ma50, "Prix fo9 MA20 w MA50 ✅"),
+        (45 <= rsi <= 68, f"RSI mzyan l BUY ({round(rsi, 1)}) ✅"),
+        (price > prev_high, "Kser High (Breakout) ✅"),
+    ]
+    if has_volume:
+        buy_checks.append((vol > vol_avg, "Volume tale3 ✅"))
+
+    # --- SELL conditions ---
+    sell_checks = [
+        (ma20 < ma50, "MA20 < MA50 ✅"),
+        (price < ma20 and price < ma50, "Prix t7t MA20 w MA50 ✅"),
+        (32 <= rsi <= 55, f"RSI mzyan l SELL ({round(rsi, 1)}) ✅"),
+        (price < prev_low, "Kser Low (Breakdown) ✅"),
+    ]
+    if has_volume:
+        sell_checks.append((vol > vol_avg, "Volume tale3 ✅"))
+
+    buy_ok = [text for ok, text in buy_checks if ok]
+    sell_ok = [text for ok, text in sell_checks if ok]
+    buy_score = round((len(buy_ok) / len(buy_checks)) * 100)
+    sell_score = round((len(sell_ok) / len(sell_checks)) * 100)
+
+    if buy_score >= sell_score:
+        direction, score, reasons_ok = "BUY", buy_score, buy_ok
+    else:
+        direction, score, reasons_ok = "SELL", sell_score, sell_ok
+
+    if score < MIN_SCORE:
+        return None
+
+    if direction == "BUY":
+        entry = round(price, decimals)
+        sl = round(price - atr * 1.5, decimals)
+        tp1 = round(price + atr * 1.5, decimals)
+        tp2 = round(price + atr * 3.0, decimals)
+    else:
+        entry = round(price, decimals)
+        sl = round(price + atr * 1.5, decimals)
+        tp1 = round(price - atr * 1.5, decimals)
+        tp2 = round(price - atr * 3.0, decimals)
+
+    candle_time = str(closed_df.index[-1])
+    return {
+        "direction": direction,
+        "score": score,
+        "entry": entry,
+        "sl": sl,
+        "tp1": tp1,
+        "tp2": tp2,
+        "rsi": round(rsi, 1),
+        "reasons_ok": reasons_ok,
+        "candle_time": candle_time,
+        "has_volume": has_volume,
+    }
+
+
+def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=2, simple=False):
+    data = df.tail(50 if simple else 80).copy()
+    closes = [round(float(x), decimals) for x in data["Close"].tolist()]
+    n = len(closes)
+    labels = [
+        idx.strftime("%d %H:%M") if hasattr(idx, "strftime") else str(i)
+        for i, idx in enumerate(data.index)
+    ]
+    ma20_list = [
+        round(float(x), decimals) if pd.notna(x) else None
+        for x in data["Close"].rolling(20).mean().tolist()
+    ]
+    ma50_list = [
+        round(float(x), decimals) if pd.notna(x) else None
+        for x in data["Close"].rolling(50).mean().tolist()
+    ]
+
+    datasets = [
+        {
+            "label": "Prix",
+            "data": closes,
+            "borderColor": "#111827",
+            "fill": False,
+            "pointRadius": 0,
+            "borderWidth": 2,
+        },
+        {
+            "label": "MA20",
+            "data": ma20_list,
+            "borderColor": "#2563eb",
+            "fill": False,
+            "pointRadius": 0,
+            "borderWidth": 1.5,
+        },
+        {
+            "label": "MA50",
+            "data": ma50_list,
+            "borderColor": "#dc2626",
+            "fill": False,
+            "pointRadius": 0,
+            "borderWidth": 1.5,
+        },
+        {
+            "label": f"Entry ({entry})",
+            "data": [entry] * n,
+            "borderColor": "#6b7280",
+            "borderDash": [5, 5],
+            "fill": False,
+            "pointRadius": 0,
+            "borderWidth": 1.5,
+        },
+        {
+            "label": f"SL ({sl})",
+            "data": [sl] * n,
+            "borderColor": "#ef4444",
+            "borderDash": [6, 4],
+            "fill": False,
+            "pointRadius": 0,
+            "borderWidth": 1.5,
+        },
+        {
+            "label": f"TP1 ({tp1})",
+            "data": [tp1] * n,
+            "borderColor": "#16a34a",
+            "borderDash": [6, 4],
+            "fill": False,
+            "pointRadius": 0,
+            "borderWidth": 1.5,
+        },
+        {
+            "label": f"TP2 ({tp2})",
+            "data": [tp2] * n,
+            "borderColor": "#15803d",
+            "borderDash": [3, 3],
+            "fill": False,
+            "pointRadius": 0,
+            "borderWidth": 1.5,
+        },
+    ]
+
+    chart_config = {
+        "type": "line",
+        "data": {"labels": labels, "datasets": datasets},
+        "options": {
+            "title": {
+                "display": True,
+                "text": f"{name} [{direction}] - Entry {entry} | SL {sl} | TP1 {tp1} | TP2 {tp2}",
+            },
+            "scales": {
+                "yAxes": [{"ticks": {"beginAtZero": False}}],
+                "xAxes": [{"ticks": {"maxTicksLimit": 8}}],
+            },
+        },
+    }
+
+    try:
+        r = requests.post(
+            "https://quickchart.io/chart",
+            json={"chart": chart_config, "width": 800, "height": 400, "backgroundColor": "white"},
+            timeout=25,
+        )
+        r.raise_for_status()
+        return io.BytesIO(r.content)
+    except requests.RequestException as exc:
+        print(f"QuickChart error for {name}: {exc}")
+        return None
+
+
+def check_pair(sym, name, decimals, state):
+    try:
+        raw_df = yf.download(sym, period="5d", interval="15m", progress=False)
+    except Exception as exc:
+        print(f"yfinance error for {name}: {exc}")
+        return None
+
+    df = normalize_df(raw_df)
+    if df is None or len(df) < 60:
+        return None
+
+    # Use only closed candles to avoid repainting
+    closed_df = df.iloc[:-1].copy()
+    sig = evaluate_signal(closed_df, decimals=decimals)
+    if not sig:
+        return None
+
+    signal_key = f"{sig['direction']}|{sig['candle_time']}"
+    if state.get(sym) == signal_key:
+        print(f"{name}: signal {signal_key} deja tsift.")
+        return None
+
+    arrow = "🟢 BUY" if sig["direction"] == "BUY" else "🔴 SELL"
+    now_str = datetime.now().strftime("%H:%M")
+    vol_note = "" if sig["has_volume"] else "\nℹ️ Volume ma kaynch f Yahoo l had pair (Score b 4 chorot)"
+    msg = (
+        f"✅ SAF9A DKHLET - {name} ({arrow}) - {now_str}\n\n"
+        f"🔥 Score: {sig['score']}/100\n"
+        f"👉 DKHOL DABA men: {sig['entry']}\n"
+        f"⛔ SL: {sig['sl']}\n"
+        f"🎯 TP1: {sig['tp1']} | TP2: {sig['tp2']}\n\n"
+        f"--- 3LACH DKHOL? ---\n"
+        + "\n".join(sig["reasons_ok"])
+        + vol_note
+        + "\n\n⚠️ 1% mkhatra fa9at"
+    )
+
+    chart_real = make_chart_no_matplotlib(
+        closed_df, name, sig["direction"], sig["entry"], sig["sl"], sig["tp1"], sig["tp2"], decimals=decimals, simple=False
+    )
+    chart_simple = make_chart_no_matplotlib(
+        closed_df, name, sig["direction"], sig["entry"], sig["sl"], sig["tp1"], sig["tp2"], decimals=decimals, simple=True
+    )
+
+    return {
+        "sym": sym,
+        "signal_key": signal_key,
+        "msg": msg,
+        "chart_real": chart_real,
+        "chart_simple": chart_simple,
+    }
+
+
+def daily_report():
+    now = datetime.now()
+    if now.hour != REPORT_HOUR:
+        return None
+
+    total = 0
+    details = []
+    for sym, name, decimals in PAIRS:
         try:
-            df = yf.download(sym, period="2d", interval="15m", progress=False)
-            if df.empty or len(df) < 30:
-                continue
-            if isinstance(df.columns, pd.MultiIndex):
-                df.columns = df.columns.get_level_values(0)
-            close = df["Close"].iloc[:-1]
-            price = float(close.iloc[-1])
-            rsi = float(get_rsi(close))
-            ma20 = float(close.rolling(20).mean().iloc[-1])
-            ma50 = float(close.rolling(50).mean().iloc[-1])
-            if rsi >= 40 and rsi <= 60 and price > ma20 and price > ma50:
-                msg = "DKHOL - " + name + " - " + str(round(price, 2)) + "\nRSI: " + str(round(rsi, 1)) + "\nPrix fo9 MA20 w MA50\nMkhatra 1% fa9at"
-            else:
-                msg = "MA DKHOLCH - " + name + " - " + str(round(price, 2)) + "\nRSI: " + str(round(rsi, 1)) + "\n\nBot kay9arar 3la 7sab ta7lil, walakin l9arar lakher dyalek.\nMkhatra 1% fa9at"
-            send_to_all(msg)
-        except Exception as e:
-            print("Khatar:", name, e)
+            raw_df = yf.download(sym, period="5d", interval="15m", progress=False)
+        except Exception as exc:
+            print(f"yfinance error (report) for {name}: {exc}")
+            continue
+
+        df = normalize_df(raw_df)
+        if df is None or len(df) < 60:
+            continue
+
+        closed_df = df.iloc[:-1].copy()
+        # Scan roughly the last ~24h (up to 96 15m candles)
+        start_idx = max(55, len(closed_df) - 96)
+        found = None
+        for i in range(len(closed_df), start_idx, -1):
+            sig = evaluate_signal(closed_df.iloc[:i], decimals=decimals)
+            if sig:
+                found = sig
+                break
+
+        if found:
+            total += 1
+            icon = "🟢 BUY" if found["direction"] == "BUY" else "🔴 SELL"
+            details.append(f"✅ {name} ({icon}) - Score {found['score']}/100")
+
+    date_str = now.strftime("%d/%m/%Y")
+    if total == 0:
+        return (
+            f"📊 RAPPORT DYAL LYOUMA - {date_str}\n\n"
+            f"⛔ Lyouma ma bant 7ta saf9a 9wiya ({MIN_SCORE}+).\n"
+            f"L bot b9a 7adi, walakin l chorot ma tjm3och.\n"
+            f"Gheda inchaalah 7sen."
+        )
+
+    return (
+        f"📊 RAPPORT DYAL LYOUMA - {date_str}\n\n"
+        f"🔥 Total pairs li 3taw saf9a ({MIN_SCORE}+): {total}\n\n"
+        + "\n".join(details)
+        + "\n\n⚠️ 9eleb l saf9at dyalek f MT5, wach drbo TP wla SL.\n"
+        "Gheda nbdaw jdid."
+    )
+
 
 if __name__ == "__main__":
-    check_all()
-    send_to_all("TEST - Brahim Bot khdam - Ila wslek had l msg, rah Telegram m9ad 100%")
-    print("Tm Brahim Bot - Bjoj")
+    print(f"Start check @ {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
+    rep = daily_report()
+    if rep:
+        send_telegram(rep)
+        print("Rapport sent")
+    else:
+        state = load_state()
+        for sym, name, decimals in PAIRS:
+            res = check_pair(sym, name, decimals, state)
+            if res:
+                ok1 = send_telegram_photo(res["chart_real"], res["msg"] + "\n\n📊 Tswira 1: 80 candles")
+                ok2 = send_telegram_photo(
+                    res["chart_simple"], "📊 Tswira 2: Zoom 50 candles - Entry / SL / TP / MA20 / MA50"
+                )
+                if ok1 or ok2:
+                    state[res["sym"]] = res["signal_key"]
+                    save_state(state)
+    print("Tm ✅")
