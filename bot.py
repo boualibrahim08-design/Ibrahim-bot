@@ -83,4 +83,4 @@ def check_pair(sym, name):
     if price > ma20 and price > ma50:
         score += 20
         reasons_ok.append("Prix fo9 MA20 w MA50 ✅")
-    if 40 <= rsi <= 55
+    if 40 <= rsi <= 55:
