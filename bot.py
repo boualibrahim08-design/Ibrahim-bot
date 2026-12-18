@@ -110,4 +110,4 @@ def analyze_pair(symbol, name):
         return None
 
 def make_daily_report():
-    pairs = [("EURUSD=X", "EUR/USD"), ("GC
+        pairs = [("EURUSD=X", "EUR/USD"), ("GC=F", "GOLD"), ("BTC-USD", "BTC")]
