@@ -203,96 +203,118 @@ def evaluate_signal(closed_df, decimals=2):
 
 
 def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=2, simple=False):
-    data = df.tail(50 if simple else 80).copy()
-    closes = [round(float(x), decimals) for x in data["Close"].tolist()]
-    n = len(closes)
-    labels = [
-        idx.strftime("%d %H:%M") if hasattr(idx, "strftime") else str(i)
-        for i, idx in enumerate(data.index)
-    ]
-    ma20_list = [
-        round(float(x), decimals) if pd.notna(x) else None
-        for x in data["Close"].rolling(20).mean().tolist()
-    ]
-    ma50_list = [
-        round(float(x), decimals) if pd.notna(x) else None
-        for x in data["Close"].rolling(50).mean().tolist()
-    ]
+    # Compute MA20 / MA50 on full df BEFORE slicing so both lines show up even on 50-candle zoom
+    full = df.copy()
+    full["MA20"] = full["Close"].rolling(20).mean()
+    full["MA50"] = full["Close"].rolling(50).mean()
+    data = full.tail(50 if simple else 80).copy()
+
+    # MT5-style dark candlestick chart via QuickChart (Chart.js v3 + chartjs-chart-financial)
+    candles = []
+    ma20_pts = []
+    ma50_pts = []
+    labels = []
+
+    base_ms = 1700000000000
+    step_ms = 15 * 60 * 1000  # 15m spacing removes weekend gaps (just like MT5)
+
+    for i, (idx, row) in enumerate(data.iterrows()):
+        x_val = base_ms + i * step_ms
+        lbl = idx.strftime("%d %H:%M") if hasattr(idx, "strftime") else str(i)
+        labels.append(lbl)
+        candles.append({
+            "x": x_val,
+            "o": round(float(row["Open"]), decimals),
+            "h": round(float(row["High"]), decimals),
+            "l": round(float(row["Low"]), decimals),
+            "c": round(float(row["Close"]), decimals),
+        })
+        if pd.notna(row["MA20"]):
+            ma20_pts.append({"x": x_val, "y": round(float(row["MA20"]), decimals)})
+        if pd.notna(row["MA50"]):
+            ma50_pts.append({"x": x_val, "y": round(float(row["MA50"]), decimals)})
+
+    x_first = base_ms
+    x_last = base_ms + max(0, len(data) - 1) * step_ms
+
+    def hline_dataset(label, value, color, dash):
+        return {
+            "type": "line",
+            "label": label,
+            "data": [{"x": x_first, "y": value}, {"x": x_last, "y": value}],
+            "borderColor": color,
+            "borderDash": dash,
+            "fill": False,
+            "pointRadius": 0,
+            "borderWidth": 1.5,
+        }
 
     datasets = [
         {
-            "label": "Prix",
-            "data": closes,
-            "borderColor": "#111827",
-            "fill": False,
-            "pointRadius": 0,
-            "borderWidth": 2,
+            "type": "candlestick",
+            "label": name,
+            "data": candles,
+            "color": {
+                "up": "#00c853",
+                "down": "#ff1744",
+                "unchanged": "#9ca3af",
+            },
+            "borderColor": {
+                "up": "#00c853",
+                "down": "#ff1744",
+                "unchanged": "#9ca3af",
+            },
         },
         {
+            "type": "line",
             "label": "MA20",
-            "data": ma20_list,
-            "borderColor": "#2563eb",
+            "data": ma20_pts,
+            "borderColor": "#2962ff",
             "fill": False,
             "pointRadius": 0,
-            "borderWidth": 1.5,
+            "borderWidth": 1.8,
         },
         {
+            "type": "line",
             "label": "MA50",
-            "data": ma50_list,
-            "borderColor": "#dc2626",
+            "data": ma50_pts,
+            "borderColor": "#ff9800",
             "fill": False,
             "pointRadius": 0,
-            "borderWidth": 1.5,
+            "borderWidth": 1.8,
         },
-        {
-            "label": f"Entry ({entry})",
-            "data": [entry] * n,
-            "borderColor": "#6b7280",
-            "borderDash": [5, 5],
-            "fill": False,
-            "pointRadius": 0,
-            "borderWidth": 1.5,
-        },
-        {
-            "label": f"SL ({sl})",
-            "data": [sl] * n,
-            "borderColor": "#ef4444",
-            "borderDash": [6, 4],
-            "fill": False,
-            "pointRadius": 0,
-            "borderWidth": 1.5,
-        },
-        {
-            "label": f"TP1 ({tp1})",
-            "data": [tp1] * n,
-            "borderColor": "#16a34a",
-            "borderDash": [6, 4],
-            "fill": False,
-            "pointRadius": 0,
-            "borderWidth": 1.5,
-        },
-        {
-            "label": f"TP2 ({tp2})",
-            "data": [tp2] * n,
-            "borderColor": "#15803d",
-            "borderDash": [3, 3],
-            "fill": False,
-            "pointRadius": 0,
-            "borderWidth": 1.5,
-        },
+        hline_dataset(f"Entry {entry}", entry, "#cbd5e1", [5, 5]),
+        hline_dataset(f"SL {sl}", sl, "#ff5252", [6, 4]),
+        hline_dataset(f"TP1 {tp1}", tp1, "#00e676", [6, 4]),
+        hline_dataset(f"TP2 {tp2}", tp2, "#00b0ff", [3, 3]),
     ]
 
     chart_config = {
-        "type": "line",
-        "data": {"labels": labels, "datasets": datasets},
+        "type": "candlestick",
+        "data": {"datasets": datasets},
         "options": {
-            "title": {
-                "display": True,
-                "text": f"{name} [{direction}] - Entry {entry} | SL {sl} | TP1 {tp1} | TP2 {tp2}",
+            "plugins": {
+                "title": {
+                    "display": True,
+                    "text": f"{name} M15 [{direction}]  |  Entry: {entry}  SL: {sl}  TP1: {tp1}  TP2: {tp2}",
+                    "color": "#e5e7eb",
+                    "font": {"size": 14, "weight": "bold"},
+                },
+                "legend": {
+                    "labels": {"color": "#cbd5e1", "boxWidth": 14, "font": {"size": 11}},
+                },
             },
             "scales": {
-                "yAxes": [{"ticks": {"beginAtZero": False}}],
-                "xAxes": [{"ticks": {"maxTicksLimit": 8}}],
+                "x": {
+                    "type": "timeseries",
+                    "grid": {"color": "#1f2937"},
+                    "ticks": {"color": "#9ca3af", "display": False},
+                },
+                "y": {
+                    "position": "right",
+                    "grid": {"color": "#1f2937"},
+                    "ticks": {"color": "#cbd5e1"},
+                },
             },
         },
     }
@@ -300,14 +322,75 @@ def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=
     try:
         r = requests.post(
             "https://quickchart.io/chart",
-            json={"chart": chart_config, "width": 800, "height": 400, "backgroundColor": "white"},
+            json={
+                "version": "3",
+                "width": 900,
+                "height": 500,
+                "backgroundColor": "#131722",
+                "chart": chart_config,
+            },
             timeout=25,
         )
         r.raise_for_status()
         return io.BytesIO(r.content)
     except requests.RequestException as exc:
-        print(f"QuickChart error for {name}: {exc}")
-        return None
+        print(f"QuickChart MT5 candlestick error for {name}: {exc}")
+        # Fallback: dark MT5-style line chart so Telegram always gets an image
+        fallback_config = {
+            "type": "line",
+            "data": {
+                "labels": labels,
+                "datasets": [
+                    {
+                        "label": "Prix",
+                        "data": [round(float(x), decimals) for x in data["Close"].tolist()],
+                        "borderColor": "#00e676",
+                        "fill": False,
+                        "pointRadius": 0,
+                        "borderWidth": 2,
+                    },
+                    {
+                        "label": "MA20",
+                        "data": [round(float(x), decimals) if pd.notna(x) else None for x in data["MA20"].tolist()],
+                        "borderColor": "#2962ff",
+                        "fill": False,
+                        "pointRadius": 0,
+                        "borderWidth": 1.6,
+                    },
+                    {
+                        "label": "MA50",
+                        "data": [round(float(x), decimals) if pd.notna(x) else None for x in data["MA50"].tolist()],
+                        "borderColor": "#ff9800",
+                        "fill": False,
+                        "pointRadius": 0,
+                        "borderWidth": 1.6,
+                    },
+                    {"label": f"Entry {entry}", "data": [entry] * len(labels), "borderColor": "#cbd5e1", "borderDash": [5, 5], "fill": False, "pointRadius": 0, "borderWidth": 1.5},
+                    {"label": f"SL {sl}", "data": [sl] * len(labels), "borderColor": "#ff5252", "borderDash": [6, 4], "fill": False, "pointRadius": 0, "borderWidth": 1.5},
+                    {"label": f"TP1 {tp1}", "data": [tp1] * len(labels), "borderColor": "#00e676", "borderDash": [6, 4], "fill": False, "pointRadius": 0, "borderWidth": 1.5},
+                    {"label": f"TP2 {tp2}", "data": [tp2] * len(labels), "borderColor": "#00b0ff", "borderDash": [3, 3], "fill": False, "pointRadius": 0, "borderWidth": 1.5},
+                ],
+            },
+            "options": {
+                "title": {"display": True, "text": f"{name} M15 [{direction}] - Entry {entry} | SL {sl} | TP1 {tp1} | TP2 {tp2}", "fontColor": "#e5e7eb"},
+                "legend": {"labels": {"fontColor": "#cbd5e1"}},
+                "scales": {
+                    "yAxes": [{"position": "right", "gridLines": {"color": "#1f2937"}, "ticks": {"beginAtZero": False, "fontColor": "#cbd5e1"}}],
+                    "xAxes": [{"gridLines": {"color": "#1f2937"}, "ticks": {"maxTicksLimit": 8, "fontColor": "#9ca3af"}}],
+                },
+            },
+        }
+        try:
+            r2 = requests.post(
+                "https://quickchart.io/chart",
+                json={"width": 900, "height": 500, "backgroundColor": "#131722", "chart": fallback_config},
+                timeout=25,
+            )
+            r2.raise_for_status()
+            return io.BytesIO(r2.content)
+        except requests.RequestException as exc2:
+            print(f"QuickChart fallback error for {name}: {exc2}")
+            return None
 
 
 def check_pair(sym, name, decimals, state):
