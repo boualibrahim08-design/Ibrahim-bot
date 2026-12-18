@@ -126,6 +126,8 @@ def daily_report():
     return f"📊 RAPPORT DYAL LYOUMA - {datetime.now().strftime('%d/%m/%Y')}\n\n🔥 Total saf9at li 3tak l bot: {total}\n\n{details}\n✅ Kolhom kano 90+ / 100\n⚠️ 9eleb l saf9at dyalek f MT5, wach drbo TP wla SL.\nGheda nbdaw jdid."
 
 if __name__ == "__main__":
+    # TEST - Kayssift msg bach n3erfo wach Telegram khdam
+    send_telegram("TEST ✅ - Brahim Bot khdam - Ila wslek had l msg, rah Telegram m9ad 100%")
     rep = daily_report()
     if rep:
         send_telegram(rep)
