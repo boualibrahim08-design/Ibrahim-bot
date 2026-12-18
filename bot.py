@@ -111,7 +111,7 @@ def analyze_pair(symbol, name):
 
 def make_daily_report():
         pairs = [("EURUSD=X", "EUR/USD"), ("GC=F", "GOLD"), ("BTC-USD", "BTC")]
-    hour = datetime.now().hour
+        hour = datetime.now().hour
     if hour == 7:
         titre = "☀️ تقرير الصباح - قرار اليوم"
     else:
