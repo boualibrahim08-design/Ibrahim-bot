@@ -13,3 +13,6 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements.txt
       - run: python3 -c "from bot import make_daily_report, send_telegram; send_telegram(make_daily_report())"
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
