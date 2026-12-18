@@ -12,6 +12,7 @@ CHAT_ID = os.getenv("CHAT_ID")
 REPORT_HOUR = int(os.getenv("REPORT_HOUR", "23"))
 STATE_FILE = os.getenv("STATE_FILE", "last_signals.json")
 MIN_SCORE = int(os.getenv("MIN_SCORE", "80"))
+MAX_DAILY_SIGNALS = int(os.getenv("MAX_DAILY_SIGNALS", "0"))  # 0 = bla limite
 
 # (symbol, display_name, price_decimals)
 PAIRS = [
@@ -23,13 +24,16 @@ PAIRS = [
 ]
 
 
-def send_telegram(msg):
+def send_telegram(msg, parse_mode=None):
     if not TELEGRAM_TOKEN or not CHAT_ID:
         print("Error: TELEGRAM_TOKEN wla CHAT_ID ma m7totinch f env.")
         return False
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    payload = {"chat_id": CHAT_ID, "text": msg}
+    if parse_mode:
+        payload["parse_mode"] = parse_mode
     try:
-        r = requests.post(url, data={"chat_id": CHAT_ID, "text": msg}, timeout=20)
+        r = requests.post(url, data=payload, timeout=20)
         r.raise_for_status()
         return True
     except requests.RequestException as exc:
@@ -190,6 +194,8 @@ def evaluate_signal(closed_df, decimals=2):
         "tp1": tp1,
         "tp2": tp2,
         "rsi": round(rsi, 1),
+        "ma20": round(ma20, decimals),
+        "ma50": round(ma50, decimals),
         "reasons_ok": reasons_ok,
         "candle_time": candle_time,
         "has_volume": has_volume,
@@ -334,9 +340,10 @@ def check_pair(sym, name, decimals, state):
         f"🔥 Score: {sig['score']}/100\n"
         f"👉 DKHOL DABA men: {sig['entry']}\n"
         f"⛔ SL: {sig['sl']}\n"
-        f"🎯 TP1: {sig['tp1']} | TP2: {sig['tp2']}\n\n"
+        f"🎯 TP1 (1:1): {sig['tp1']} | TP2 (1:2): {sig['tp2']}\n\n"
         f"--- 3LACH DKHOL? ---\n"
         + "\n".join(sig["reasons_ok"])
+        + f"\n📊 MA20: {sig['ma20']} | MA50: {sig['ma50']} | RSI: {sig['rsi']}"
         + vol_note
         + "\n\n⚠️ 1% mkhatra fa9at"
     )
@@ -357,73 +364,176 @@ def check_pair(sym, name, decimals, state):
     }
 
 
-def daily_report():
-    now = datetime.now()
-    if now.hour != REPORT_HOUR:
-        return None
+def _format_report_group(title, items):
+    if not items:
+        return ""
+    lines = [title]
+    for i, item in enumerate(items, 1):
+        lines.append(
+            f"{i}. <b>{item['name']}</b> — Score <b>{item['score']}/100</b>\n"
+            f"   • Entry: <code>{item['entry']}</code> | SL: <code>{item['sl']}</code>\n"
+            f"   • TP1: <code>{item['tp1']}</code> | TP2: <code>{item['tp2']}</code>\n"
+            f"   • Wa9t: {item['time_short']}"
+        )
+    return "\n\n".join(lines)
 
-    total = 0
-    details = []
+
+def _build_chart_caption(item):
+    arrow = "🟢 BUY" if item["direction"] == "BUY" else "🔴 SELL"
+    vol_note = "" if item["has_volume"] else "\nℹ️ Volume ma kaynch f Yahoo l had pair"
+    return (
+        f"📊 {item['name']} ({arrow}) — {item['time_short']}\n"
+        f"🔥 Score: {item['score']}/100\n"
+        f"👉 Entry: {item['entry']} | ⛔ SL: {item['sl']}\n"
+        f"🎯 TP1 (1:1): {item['tp1']} | TP2 (1:2): {item['tp2']}\n\n"
+        f"--- 3LACH DKHOL? ---\n"
+        + "\n".join(item["reasons_ok"])
+        + f"\n📊 MA20: {item['ma20']} | MA50: {item['ma50']} | RSI: {item['rsi']}"
+        + vol_note
+    )
+
+
+def daily_report(state):
+    now = datetime.now()
+    today_key = now.strftime("%Y-%m-%d")
+    if now.hour != REPORT_HOUR or now.minute >= 15:
+        return None, []
+    if state.get("_last_report_date") == today_key:
+        print("Rapport dyal lyouma deja tsift.")
+        return None, []
+
+    buys = []
+    sells = []
+    no_signal = []
+    charts = []
+
     for sym, name, decimals in PAIRS:
         try:
             raw_df = yf.download(sym, period="5d", interval="15m", progress=False)
         except Exception as exc:
             print(f"yfinance error (report) for {name}: {exc}")
+            no_signal.append(name)
             continue
 
         df = normalize_df(raw_df)
         if df is None or len(df) < 60:
+            no_signal.append(name)
             continue
 
         closed_df = df.iloc[:-1].copy()
-        # Scan roughly the last ~24h (up to 96 15m candles)
         start_idx = max(55, len(closed_df) - 96)
         found = None
+        found_idx = None
         for i in range(len(closed_df), start_idx, -1):
             sig = evaluate_signal(closed_df.iloc[:i], decimals=decimals)
             if sig:
                 found = sig
+                found_idx = i
                 break
 
-        if found:
-            total += 1
-            icon = "🟢 BUY" if found["direction"] == "BUY" else "🔴 SELL"
-            details.append(f"✅ {name} ({icon}) - Score {found['score']}/100")
+        if found and found_idx is not None:
+            idx_ts = closed_df.index[found_idx - 1]
+            time_short = idx_ts.strftime("%H:%M") if hasattr(idx_ts, "strftime") else found["candle_time"][11:16]
+            entry_data = {
+                "name": name,
+                "direction": found["direction"],
+                "score": found["score"],
+                "entry": found["entry"],
+                "sl": found["sl"],
+                "tp1": found["tp1"],
+                "tp2": found["tp2"],
+                "rsi": found["rsi"],
+                "ma20": found["ma20"],
+                "ma50": found["ma50"],
+                "reasons_ok": found["reasons_ok"],
+                "has_volume": found["has_volume"],
+                "time_short": time_short,
+            }
+            if found["direction"] == "BUY":
+                buys.append(entry_data)
+            else:
+                sells.append(entry_data)
 
+            chart_img = make_chart_no_matplotlib(
+                closed_df.iloc[:found_idx],
+                name,
+                found["direction"],
+                found["entry"],
+                found["sl"],
+                found["tp1"],
+                found["tp2"],
+                decimals=decimals,
+                simple=False,
+            )
+            charts.append({"photo": chart_img, "caption": _build_chart_caption(entry_data)})
+        else:
+            no_signal.append(name)
+
+    buys.sort(key=lambda x: x["score"], reverse=True)
+    sells.sort(key=lambda x: x["score"], reverse=True)
+
+    total = len(buys) + len(sells)
     date_str = now.strftime("%d/%m/%Y")
-    if total == 0:
-        return (
-            f"📊 RAPPORT DYAL LYOUMA - {date_str}\n\n"
-            f"⛔ Lyouma ma bant 7ta saf9a 9wiya ({MIN_SCORE}+).\n"
-            f"L bot b9a 7adi, walakin l chorot ma tjm3och.\n"
-            f"Gheda inchaalah 7sen."
-        )
 
-    return (
-        f"📊 RAPPORT DYAL LYOUMA - {date_str}\n\n"
-        f"🔥 Total pairs li 3taw saf9a ({MIN_SCORE}+): {total}\n\n"
-        + "\n".join(details)
-        + "\n\n⚠️ 9eleb l saf9at dyalek f MT5, wach drbo TP wla SL.\n"
-        "Gheda nbdaw jdid."
-    )
+    if total == 0:
+        text = (
+            f"📊 <b>RAPPORT DYAL LYOUMA</b>\n"
+            f"📅 {date_str}\n\n"
+            f"⛔ Ma bant 7ta saf9a 9wiya ({MIN_SCORE}+) lyouma.\n"
+            f"L bot b9a 7adi l sou9, walakin l chorot ma tjm3och.\n\n"
+            f"<i>Gheda inchaalah 7sen.</i>"
+        )
+        return text, []
+
+    sections = [
+        f"📊 <b>RAPPORT DYAL LYOUMA</b>\n📅 {date_str}",
+        f"📌 <b>L'kholasa:</b> {total}/{len(PAIRS)} pairs (🟢 {len(buys)} BUY | 🔴 {len(sells)} SELL)",
+    ]
+    if buys:
+        sections.append(_format_report_group("🟢 <b>BUY (Chra)</b>", buys))
+    if sells:
+        sections.append(_format_report_group("🔴 <b>SELL (Bi3)</b>", sells))
+    if no_signal:
+        sections.append(f"⚪ <b>Bla signal:</b> {', '.join(no_signal)}")
+    sections.append("⚠️ <i>9eleb l saf9at f MT5 wach drbo TP wla SL.</i>\n📸 Tssawer d'chart + char7 jayin t7t had l'message.")
+
+    return "\n\n".join(sections), charts
 
 
 if __name__ == "__main__":
     print(f"Start check @ {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
-    rep = daily_report()
+    state = load_state()
+    rep, rep_charts = daily_report(state)
     if rep:
-        send_telegram(rep)
-        print("Rapport sent")
+        if send_telegram(rep, parse_mode="HTML"):
+            for item in rep_charts:
+                send_telegram_photo(item["photo"], item["caption"])
+            state["_last_report_date"] = datetime.now().strftime("%Y-%m-%d")
+            save_state(state)
+            print(f"Rapport sent ({len(rep_charts)} charts)")
     else:
-        state = load_state()
-        for sym, name, decimals in PAIRS:
-            res = check_pair(sym, name, decimals, state)
-            if res:
-                ok1 = send_telegram_photo(res["chart_real"], res["msg"] + "\n\n📊 Tswira 1: 80 candles")
-                ok2 = send_telegram_photo(
-                    res["chart_simple"], "📊 Tswira 2: Zoom 50 candles - Entry / SL / TP / MA20 / MA50"
-                )
-                if ok1 or ok2:
-                    state[res["sym"]] = res["signal_key"]
-                    save_state(state)
+        today_key = datetime.now().strftime("%Y-%m-%d")
+        if state.get("_daily_date") != today_key:
+            state["_daily_date"] = today_key
+            state["_daily_count"] = 0
+
+        daily_count = int(state.get("_daily_count", 0))
+        if MAX_DAILY_SIGNALS > 0 and daily_count >= MAX_DAILY_SIGNALS:
+            print(f"Wsselna l limite dyal lyouma ({daily_count}/{MAX_DAILY_SIGNALS}).")
+        else:
+            for sym, name, decimals in PAIRS:
+                if MAX_DAILY_SIGNALS > 0 and daily_count >= MAX_DAILY_SIGNALS:
+                    print(f"Wsselna l limite dyal lyouma ({daily_count}/{MAX_DAILY_SIGNALS}).")
+                    break
+                res = check_pair(sym, name, decimals, state)
+                if res:
+                    ok1 = send_telegram_photo(res["chart_real"], res["msg"] + "\n\n📊 Tswira 1: 80 candles")
+                    ok2 = send_telegram_photo(
+                        res["chart_simple"], "📊 Tswira 2: Zoom 50 candles - Entry / SL / TP / MA20 / MA50"
+                    )
+                    if ok1 or ok2:
+                        daily_count += 1
+                        state[res["sym"]] = res["signal_key"]
+                        state["_daily_count"] = daily_count
+                        save_state(state)
     print("Tm ✅")
