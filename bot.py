@@ -2,6 +2,10 @@ import os
 import yfinance as yf
 import pandas as pd
 import requests
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import io
 from datetime import datetime
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
@@ -10,6 +14,12 @@ CHAT_ID = os.getenv("CHAT_ID")
 def send_telegram(msg):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     requests.post(url, data={"chat_id": CHAT_ID, "text": msg})
+
+def send_telegram_photo(photo_bytes, caption):
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto"
+    files = {"photo": ("chart.png", photo_bytes)}
+    data = {"chat_id": CHAT_ID, "caption": caption}
+    requests.post(url, files=files, data=data)
 
 def get_rsi(prices, period=14):
     delta = prices.diff()
@@ -20,98 +30,37 @@ def get_rsi(prices, period=14):
 
 PAIRS = [("EURUSD=X", "EUR/USD"), ("GC=F", "GOLD"), ("BTC-USD", "BTC"), ("YM=F", "US30"), ("NQ=F", "NAS100")]
 
-def check_pair(sym, name):
-    df = yf.download(sym, period="5d", interval="15m", progress=False)
-    if df.empty or len(df) < 60:
-        return None
-    if isinstance(df.columns, pd.MultiIndex):
-        df.columns = df.columns.get_level_values(0)
+# ===== Tswira 1: 7a9i9ia =====
+def make_real_chart(df, name, entry, sl, tp1, tp2):
+    data = df.tail(80).copy()
+    plt.figure(figsize=(10, 5))
+    plt.plot(data.index, data["Close"], label='Prix 7a9i9i', color='black', linewidth=1.8)
+    plt.plot(data.index, data["Close"].rolling(20).mean(), label='MA20', color='blue', linewidth=1.2)
+    plt.plot(data.index, data["Close"].rolling(50).mean(), label='MA50', color='red', linewidth=1.2)
+    plt.axhline(entry, color='green', linestyle='--', linewidth=1.5, label=f'Entry {entry}')
+    plt.axhline(tp1, color='green', linestyle=':', linewidth=1.2, label=f'TP1 {tp1}')
+    plt.axhline(tp2, color='green', linestyle=':', linewidth=1, label=f'TP2 {tp2}')
+    plt.axhline(sl, color='red', linestyle=':', linewidth=1.2, label=f'SL {sl}')
+    plt.title(f'{name} - 15m - Prix 7a9i9i - Brahim Bot')
+    plt.legend(fontsize=8, loc='upper left')
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
+    buf = io.BytesIO()
+    plt.savefig(buf, format='png', dpi=150)
+    buf.seek(0)
+    plt.close()
+    return buf
 
-    close = df["Close"].iloc[:-1]
-    price = float(close.iloc[-1])
-    ma20 = float(close.rolling(20).mean().iloc[-1])
-    ma50 = float(close.rolling(50).mean().iloc[-1])
-    rsi = float(get_rsi(close))
-    atr = float((df["High"] - df["Low"]).rolling(14).mean().iloc[-1])
-
-    vol = float(df["Volume"].iloc[-2])
-    vol_avg = float(df["Volume"].rolling(20).mean().iloc[-2])
-    prev_high = float(df["High"].iloc[-20:-1].max())
-
-    score = 0
-    reasons = []
-
-    if ma20 > ma50:
-        score += 20
-        reasons.append("MA20 > MA50 ✅")
-    if price > ma20 and price > ma50:
-        score += 20
-        reasons.append("Prix fo9 MA20 w MA50 ✅")
-    if 40 <= rsi <= 55:
-        score += 20
-        reasons.append(f"RSI mzyan {round(rsi,1)} ✅")
-    if price > prev_high:
-        score += 20
-        reasons.append("Kser High ✅")
-    if vol > vol_avg:
-        score += 20
-        reasons.append("Volume tale3 ✅")
-
-    # Ghir 90+ / 100
-    if score >= 90:
-        entry = round(price, 2)
-        sl = round(price - atr * 1.5, 2)
-        tp1 = round(price + atr * 1.5, 2)
-        tp2 = round(price + atr * 3, 2)
-        return f"✅ SAF9A DKHLET - {name} - {datetime.now().strftime('%H:%M')}\n\n🔥 Saf9a 9wiya - Score: {score}/100\n👉 DKHOL DABA men: {entry}\n⛔ SL: {sl}\n🎯 TP1: {tp1} | TP2: {tp2}\n\n" + "\n".join(reasons) + "\n\n⚠️ 1% mkhatra fa9at"
-
-    return None
-
-def daily_report():
-    # Kaykhdem ghir m3a 23:00
-    if datetime.now().hour != 23:
-        return None
-
-    total = 0
-    details = ""
-
-    for sym, name in PAIRS:
-        df = yf.download(sym, period="2d", interval="15m", progress=False)
-        if df.empty or len(df) < 60:
-            continue
-        if isinstance(df.columns, pd.MultiIndex):
-            df.columns = df.columns.get_level_values(0)
-
-        found = False
-        for i in range(len(df)-30, len(df)-1):
-            close = df["Close"].iloc[:i+1]
-            if len(close) < 60:
-                continue
-            price = float(close.iloc[-1])
-            ma20 = float(close.rolling(20).mean().iloc[-1])
-            ma50 = float(close.rolling(50).mean().iloc[-1])
-            rsi = float(get_rsi(close))
-            if ma20 > ma50 and price > ma20 and price > ma50 and 40 <= rsi <= 55:
-                found = True
-                break
-
-        if found:
-            total += 1
-            details += f"✅ {name} - Saf9a 9wiya DKHLET lyouma\n"
-
-    if total == 0:
-        return f"📊 RAPPORT DYAL LYOUMA - {datetime.now().strftime('%d/%m/%Y')}\n\n⛔ Lyouma ma bant 7ta saf9a 9wiya 90+\nL bot b9a 7adi 24/24, walakin l chorot ma tjm3och.\nGheda inchaalah 7sen."
-
-    return f"📊 RAPPORT DYAL LYOUMA - {datetime.now().strftime('%d/%m/%Y')}\n\n🔥 Total saf9at li 3tak l bot: {total}\n\n{details}\n✅ Kolhom kano 90+ / 100\n⚠️ 9eleb l saf9at dyalek f MT5, wach drbo TP wla SL.\nGheda nbdaw jdid."
-
-if __name__ == "__main__":
-    rep = daily_report()
-    if rep:
-        send_telegram(rep)
-        print("Rapport sent")
-    else:
-        for sym, name in PAIRS:
-            msg = check_pair(sym, name)
-            if msg:
-                send_telegram(msg)
-    print("Tm ✅")
+# ===== Tswira 2: Wemya / Simple - Khlinaha - Fiha Entry, SL, TP, MA20, MA50 =====
+def make_simple_chart(df, name, entry, sl, tp1, tp2):
+    data = df.tail(50).copy()
+    plt.figure(figsize=(10, 4.5))
+    plt.plot(data.index, data["Close"], label='GOLD Price', color='black', linewidth=2)
+    plt.plot(data.index, data["Close"].rolling(20).mean(), label='MA20', color='blue', linewidth=1.5)
+    plt.plot(data.index, data["Close"].rolling(50).mean(), label='MA50', color='red', linewidth=1.5)
+    plt.axhline(entry, color='green', linestyle='--', linewidth=2, label=f'Entry {entry}')
+    plt.axhline(tp1, color='green', linestyle=':', linewidth=1.5, label=f'TP {tp1}')
+    plt.axhline(tp2, color='green', linestyle=':', linewidth=1.2, label=f'TP2 {tp2}')
+    plt.axhline(sl, color='red', linestyle=':', linewidth=1.5, label=f'SL {sl}')
+    plt.title(f'{name} - 15m - Simple - Brahim Bot')
+    plt.legend(fontsize=
