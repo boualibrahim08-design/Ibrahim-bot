@@ -2,9 +2,6 @@ import os
 import yfinance as yf
 import pandas as pd
 import requests
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
 import io
 from datetime import datetime
 
@@ -30,37 +27,60 @@ def get_rsi(prices, period=14):
 
 PAIRS = [("EURUSD=X", "EUR/USD"), ("GC=F", "GOLD"), ("BTC-USD", "BTC"), ("YM=F", "US30"), ("NQ=F", "NAS100")]
 
-# ===== Tswira 1: 7a9i9ia =====
-def make_real_chart(df, name, entry, sl, tp1, tp2):
-    data = df.tail(80).copy()
-    plt.figure(figsize=(10, 5))
-    plt.plot(data.index, data["Close"], label='Prix 7a9i9i', color='black', linewidth=1.8)
-    plt.plot(data.index, data["Close"].rolling(20).mean(), label='MA20', color='blue', linewidth=1.2)
-    plt.plot(data.index, data["Close"].rolling(50).mean(), label='MA50', color='red', linewidth=1.2)
-    plt.axhline(entry, color='green', linestyle='--', linewidth=1.5, label=f'Entry {entry}')
-    plt.axhline(tp1, color='green', linestyle=':', linewidth=1.2, label=f'TP1 {tp1}')
-    plt.axhline(tp2, color='green', linestyle=':', linewidth=1, label=f'TP2 {tp2}')
-    plt.axhline(sl, color='red', linestyle=':', linewidth=1.2, label=f'SL {sl}')
-    plt.title(f'{name} - 15m - Prix 7a9i9i - Brahim Bot')
-    plt.legend(fontsize=8, loc='upper left')
-    plt.grid(alpha=0.3)
-    plt.tight_layout()
-    buf = io.BytesIO()
-    plt.savefig(buf, format='png', dpi=150)
-    buf.seek(0)
-    plt.close()
-    return buf
+# ===== Tswira bla matplotlib - b requests li 3ndek deja =====
+def make_chart_no_matplotlib(df, name, entry, sl, tp1, tp2, simple=False):
+    data = df.tail(50 if simple else 80).copy()
+    closes = [round(float(x), 2) for x in data["Close"].tolist()]
+    labels = [str(i) for i in range(len(closes))]
+    ma20 = data["Close"].rolling(20).mean().tolist()
+    ma20 = [round(float(x), 2) if pd.notna(x) else None for x in ma20]
+    ma50 = data["Close"].rolling(50).mean().tolist()
+    ma50 = [round(float(x), 2) if pd.notna(x) else None for x in ma50]
 
-# ===== Tswira 2: Wemya / Simple - Khlinaha - Fiha Entry, SL, TP, MA20, MA50 =====
-def make_simple_chart(df, name, entry, sl, tp1, tp2):
-    data = df.tail(50).copy()
-    plt.figure(figsize=(10, 4.5))
-    plt.plot(data.index, data["Close"], label='GOLD Price', color='black', linewidth=2)
-    plt.plot(data.index, data["Close"].rolling(20).mean(), label='MA20', color='blue', linewidth=1.5)
-    plt.plot(data.index, data["Close"].rolling(50).mean(), label='MA50', color='red', linewidth=1.5)
-    plt.axhline(entry, color='green', linestyle='--', linewidth=2, label=f'Entry {entry}')
-    plt.axhline(tp1, color='green', linestyle=':', linewidth=1.5, label=f'TP {tp1}')
-    plt.axhline(tp2, color='green', linestyle=':', linewidth=1.2, label=f'TP2 {tp2}')
-    plt.axhline(sl, color='red', linestyle=':', linewidth=1.5, label=f'SL {sl}')
-    plt.title(f'{name} - 15m - Simple - Brahim Bot')
-    plt.legend(fontsize=
+    # QuickChart - kaysayeb tswira men internet, bla ma tzid walo f requirements
+    import json
+    chart_config = {
+        "type": "line",
+        "data": {
+            "labels": labels,
+            "datasets": [
+                {"label": "Prix", "data": closes, "borderColor": "black", "fill": False, "pointRadius": 0, "borderWidth": 2},
+                {"label": "MA20", "data": ma20, "borderColor": "blue", "fill": False, "pointRadius": 0, "borderWidth": 1.5},
+                {"label": "MA50", "data": ma50, "borderColor": "red", "fill": False, "pointRadius": 0, "borderWidth": 1.5},
+            ]
+        },
+        "options": {
+            "title": {"display": True, "text": f"{name} - Entry {entry} | SL {sl} | TP1 {tp1} | TP2 {tp2}"},
+            "scales": {"yAxes": [{"ticks": {"beginAtZero": False}}]}
+        }
+    }
+    url = f"https://quickchart.io/chart?c={requests.utils.quote(json.dumps(chart_config))}&w=800&h=400"
+    r = requests.get(url, timeout=20)
+    return io.BytesIO(r.content)
+
+def check_pair(sym, name):
+    df = yf.download(sym, period="5d", interval="15m", progress=False)
+    if df.empty or len(df) < 60:
+        return None
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+
+    close = df["Close"].iloc[:-1]
+    price = float(close.iloc[-1])
+    ma20 = float(close.rolling(20).mean().iloc[-1])
+    ma50 = float(close.rolling(50).mean().iloc[-1])
+    rsi = float(get_rsi(close))
+    atr = float((df["High"] - df["Low"]).rolling(14).mean().iloc[-1])
+    vol = float(df["Volume"].iloc[-2])
+    vol_avg = float(df["Volume"].rolling(20).mean().iloc[-2])
+    prev_high = float(df["High"].iloc[-20:-1].max())
+
+    score = 0
+    reasons_ok = []
+    if ma20 > ma50:
+        score += 20
+        reasons_ok.append("MA20 > MA50 ✅")
+    if price > ma20 and price > ma50:
+        score += 20
+        reasons_ok.append("Prix fo9 MA20 w MA50 ✅")
+    if 40 <= rsi <= 55
