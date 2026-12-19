@@ -1,7 +1,7 @@
 {
   "_daily_date": "2026-12-19",
-  "_daily_count": 1,
-  "BTC-USD": "BUY|2026-12-19 05:45:00+00:00",
+  "_daily_count": 2,
+  "BTC-USD": "BUY|2026-12-19 07:30:00+00:00",
   "_open_trades": [
     {
       "id": "BTC-USD|BUY|2026-12-19 05:45:00+00:00",
@@ -14,6 +14,20 @@
       "tp2": 47445.06,
       "decimals": 2,
       "opened_at": "2026-12-19 05:45:00+00:00",
+      "tp1_hit": true,
+      "closed": false
+    },
+    {
+      "id": "BTC-USD|BUY|2026-12-19 07:30:00+00:00",
+      "sym": "BTC-USD",
+      "name": "BTC",
+      "direction": "BUY",
+      "entry": 47061.67,
+      "sl": 46852.16,
+      "tp1": 47271.19,
+      "tp2": 47480.7,
+      "decimals": 2,
+      "opened_at": "2026-12-19 07:30:00+00:00",
       "tp1_hit": false,
       "closed": false
     }
