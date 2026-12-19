@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -237,10 +238,17 @@
                 <select id="overviewPairFilter" class="rounded-xl border border-slate-700/80 bg-slate-950/70 px-2.5 py-1.5 text-white">
                   <option value="ALL">All Pairs</option>
                   <option value="EUR/USD">EUR/USD</option>
-                  <option value="GOLD">GOLD</option>
-                  <option value="BTC">BTC</option>
-                  <option value="US30">US30</option>
+                  <option value="GBP/USD">GBP/USD</option>
+                  <option value="USD/JPY">USD/JPY</option>
+                  <option value="AUD/USD">AUD/USD</option>
+                  <option value="USD/CAD">USD/CAD</option>
+                  <option value="USD/CHF">USD/CHF</option>
+                  <option value="GBP/JPY">GBP/JPY</option>
+                  <option value="XAU/USD">XAU/USD</option>
+                  <option value="XAG/USD">XAG/USD</option>
                   <option value="NAS100">NAS100</option>
+                  <option value="US30">US30</option>
+                  <option value="US500">US500</option>
                 </select>
                 <input id="startingBalanceInput" type="number" min="1" step="50" value="1000" title="Starting Capital ($)" class="w-20 rounded-xl border border-slate-700/80 bg-slate-950/70 px-2 py-1.5 text-white" />
               </div>
@@ -316,11 +324,18 @@
           <div class="app-card flex flex-wrap items-center gap-2 rounded-2xl p-3 text-xs">
             <select id="jPairFilter" class="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-white">
               <option value="ALL">All Pairs</option>
-              <option value="EUR/USD">EUR/USD</option>
-              <option value="GOLD">GOLD</option>
-              <option value="BTC">BTC</option>
-              <option value="US30">US30</option>
-              <option value="NAS100">NAS100</option>
+                  <option value="EUR/USD">EUR/USD</option>
+                  <option value="GBP/USD">GBP/USD</option>
+                  <option value="USD/JPY">USD/JPY</option>
+                  <option value="AUD/USD">AUD/USD</option>
+                  <option value="USD/CAD">USD/CAD</option>
+                  <option value="USD/CHF">USD/CHF</option>
+                  <option value="GBP/JPY">GBP/JPY</option>
+                  <option value="XAU/USD">XAU/USD</option>
+                  <option value="XAG/USD">XAG/USD</option>
+                  <option value="NAS100">NAS100</option>
+                  <option value="US30">US30</option>
+                  <option value="US500">US500</option>
             </select>
             <select id="jDirFilter" class="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-white">
               <option value="ALL">BUY &amp; SELL</option>
@@ -344,7 +359,7 @@
         <section id="tab-strategy" class="hidden space-y-4">
           <div class="app-card rounded-3xl p-5">
             <h2 class="text-base font-extrabold text-white">Kifach Kay7allel l'Bot (M15)</h2>
-            <p class="mt-1 text-xs text-slate-400">Nefs chorot <code class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200">bot.py</code> 3la EUR/USD · GOLD · BTC · US30 · NAS100</p>
+            <p class="mt-1 text-xs text-slate-400">Nefs chorot <code class="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200">bot.py</code> 3la EUR/USD · GBP/USD · USD/JPY · AUD/USD · USD/CAD · USD/CHF · GBP/JPY · XAU/USD · XAG/USD · NAS100 · US30 · US500</p>
             <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
               <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 space-y-2">
                 <h3 class="text-sm font-bold text-bull">🟢 BUY (Chra)</h3>
@@ -448,7 +463,7 @@
         <div class="grid grid-cols-2 gap-3">
           <label class="block text-slate-300"><span>Pair</span>
             <select id="fPair" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white">
-              <option value="EUR/USD">EUR/USD</option><option value="GOLD">GOLD</option><option value="BTC">BTC</option><option value="US30">US30</option><option value="NAS100">NAS100</option>
+              <option value="EUR/USD">EUR/USD</option><option value="GBP/USD">GBP/USD</option><option value="USD/JPY">USD/JPY</option><option value="AUD/USD">AUD/USD</option><option value="USD/CAD">USD/CAD</option><option value="USD/CHF">USD/CHF</option><option value="GBP/JPY">GBP/JPY</option><option value="XAU/USD">XAU/USD</option><option value="XAG/USD">XAG/USD</option><option value="NAS100">NAS100</option><option value="US30">US30</option><option value="US500">US500</option>
             </select>
           </label>
           <label class="block text-slate-300"><span>Direction</span>
@@ -656,7 +671,7 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: tick } }, y: { grid, ticks: { color: tick } } } },
       });
 
-      const po = ['EUR/USD', 'GOLD', 'BTC', 'US30', 'NAS100'];
+      const po = Object.keys(pMap).length ? Object.keys(pMap).sort((a, b) => pMap[b] - pMap[a]) : ['EUR/USD', 'GBP/USD', 'USD/JPY', 'XAU/USD', 'NAS100', 'US30', 'US500'];
       const pv = po.map(p => Number((pMap[p] || 0).toFixed(2)));
       if (pairChart) pairChart.destroy();
       pairChart = new Chart(document.getElementById('pairChart'), {
