@@ -17,11 +17,21 @@ NTFY_TOPIC = os.getenv("NTFY_TOPIC", "Brahim-24h-signal")
 
 # (symbol, display_name, price_decimals)
 PAIRS = [
+    # Forex Majors & Best Cross
     ("EURUSD=X", "EUR/USD", 5),
-    ("GC=F", "GOLD", 2),
-    ("BTC-USD", "BTC", 2),
-    ("YM=F", "US30", 2),
+    ("GBPUSD=X", "GBP/USD", 5),
+    ("USDJPY=X", "USD/JPY", 3),
+    ("AUDUSD=X", "AUD/USD", 5),
+    ("USDCAD=X", "USD/CAD", 5),
+    ("USDCHF=X", "USD/CHF", 5),
+    ("GBPJPY=X", "GBP/JPY", 3),
+    # Metals
+    ("GC=F", "XAU/USD", 2),
+    ("SI=F", "XAG/USD", 3),
+    # US Indices
     ("NQ=F", "NAS100", 2),
+    ("YM=F", "US30", 2),
+    ("ES=F", "US500", 2),
 ]
 
 
