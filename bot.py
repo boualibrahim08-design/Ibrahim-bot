@@ -462,6 +462,8 @@ def check_pair(sym, name, decimals, state):
         "name": name,
         "decimals": decimals,
         "direction": sig["direction"],
+        "score": sig["score"],
+        "reasons_ok": sig["reasons_ok"],
         "entry": sig["entry"],
         "sl": sig["sl"],
         "tp1": sig["tp1"],
@@ -610,6 +612,34 @@ def daily_report(state):
     return "\n\n".join(sections), charts
 
 
+def _record_closed_trade(state, trade, result, hit_idx):
+    closed = state.setdefault("_closed_trades", [])
+    if any(t.get("id") == trade.get("id") for t in closed):
+        return
+    pnl = 20 if result == "TP2" else 10 if result == "TP1" else -10
+    date_str = hit_idx.strftime("%Y-%m-%d") if hasattr(hit_idx, "strftime") else str(hit_idx)[:10]
+    hour_val = int(hit_idx.hour) if hasattr(hit_idx, "hour") else 0
+    closed.append({
+        "id": trade.get("id"),
+        "date": date_str,
+        "hour": hour_val,
+        "pair": trade.get("name"),
+        "direction": trade.get("direction"),
+        "score": trade.get("score", 80),
+        "result": result,
+        "riskUsd": 10,
+        "pnl": pnl,
+        "entry": trade.get("entry"),
+        "sl": trade.get("sl"),
+        "tp1": trade.get("tp1"),
+        "tp2": trade.get("tp2"),
+        "reasons_ok": trade.get("reasons_ok", []),
+        "notes": " | ".join(trade.get("reasons_ok", [])),
+    })
+    if len(closed) > 200:
+        state["_closed_trades"] = closed[-200:]
+
+
 def check_open_trades(state):
     open_trades = state.get("_open_trades", [])
     if not open_trades:
@@ -681,6 +711,7 @@ def check_open_trades(state):
                     priority="high",
                     tags="octagonal_sign",
                 )
+                _record_closed_trade(state, trade, "TP1" if trade.get("tp1_hit") else "SL", idx)
                 closed_now = True
                 changed = True
                 break
@@ -700,6 +731,7 @@ def check_open_trades(state):
                     priority="high",
                     tags="fire",
                 )
+                _record_closed_trade(state, trade, "TP2", idx)
                 closed_now = True
                 changed = True
                 break
@@ -788,6 +820,8 @@ if __name__ == "__main__":
                                     "sym": res["sym"],
                                     "name": res["name"],
                                     "direction": res["direction"],
+                                    "score": res["score"],
+                                    "reasons_ok": res["reasons_ok"],
                                     "entry": res["entry"],
                                     "sl": res["sl"],
                                     "tp1": res["tp1"],
