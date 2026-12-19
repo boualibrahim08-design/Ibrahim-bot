@@ -1,7 +1,7 @@
 {
   "_daily_date": "2026-12-19",
-  "_daily_count": 2,
-  "BTC-USD": "BUY|2026-12-19 07:30:00+00:00",
+  "_daily_count": 3,
+  "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
       "id": "BTC-USD|BUY|2026-12-19 05:45:00+00:00",
@@ -15,6 +15,28 @@
       "decimals": 2,
       "opened_at": "2026-12-19 05:45:00+00:00",
       "tp1_hit": true,
+      "closed": false
+    },
+    {
+      "id": "BTC-USD|BUY|2026-12-19 14:30:00+00:00",
+      "sym": "BTC-USD",
+      "name": "BTC",
+      "direction": "BUY",
+      "score": 100,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (64.6) \u2705",
+        "Kser High (Breakout) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 47341.14,
+      "sl": 47162.09,
+      "tp1": 47520.19,
+      "tp2": 47699.24,
+      "decimals": 2,
+      "opened_at": "2026-12-19 14:30:00+00:00",
+      "tp1_hit": false,
       "closed": false
     }
   ]
