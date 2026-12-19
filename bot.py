@@ -13,6 +13,7 @@ REPORT_HOUR = int(os.getenv("REPORT_HOUR", "23"))
 STATE_FILE = os.getenv("STATE_FILE", "last_signals.json")
 MIN_SCORE = int(os.getenv("MIN_SCORE", "80"))
 MAX_DAILY_SIGNALS = int(os.getenv("MAX_DAILY_SIGNALS", "0"))  # 0 = bla limite
+NTFY_TOPIC = os.getenv("NTFY_TOPIC", "Brahim-24h-signal")
 
 # (symbol, display_name, price_decimals)
 PAIRS = [
@@ -58,6 +59,24 @@ def send_telegram_photo(photo_bytes, caption):
         print(f"Telegram sendPhoto error: {exc}")
         return False
 
+
+
+def send_ntfy(title, msg, priority="high", tags="chart_with_upwards_trend"):
+    if not NTFY_TOPIC:
+        return False
+    url = f"https://ntfy.sh/{NTFY_TOPIC}"
+    headers = {
+        "Title": title.encode("utf-8").decode("latin-1", errors="ignore"),
+        "Priority": priority,
+        "Tags": tags,
+    }
+    try:
+        r = requests.post(url, data=msg.encode("utf-8"), headers=headers, timeout=15)
+        r.raise_for_status()
+        return True
+    except requests.RequestException as exc:
+        print(f"ntfy error: {exc}")
+        return False
 
 def load_state():
     if not os.path.exists(STATE_FILE):
@@ -656,6 +675,12 @@ def check_open_trades(state):
                     f"• Wa9t: {hit_time}",
                     parse_mode="HTML",
                 )
+                send_ntfy(
+                    f"SL DREB - {name} ({direction})",
+                    f"Entry: {entry} | SL: {sl} | Wa9t: {hit_time}",
+                    priority="high",
+                    tags="octagonal_sign",
+                )
                 closed_now = True
                 changed = True
                 break
@@ -669,6 +694,12 @@ def check_open_trades(state):
                     f"🎉 Mabrouk! Saf9a salaat b rba7 kamil.",
                     parse_mode="HTML",
                 )
+                send_ntfy(
+                    f"TP2 DREB - {name} ({direction})",
+                    f"Entry: {entry} | TP2: {tp2} | Wa9t: {hit_time}",
+                    priority="high",
+                    tags="fire",
+                )
                 closed_now = True
                 changed = True
                 break
@@ -681,6 +712,12 @@ def check_open_trades(state):
                     f"• Wa9t: {hit_time}\n\n"
                     f"💡 T9der tsadd nos l'lot o dir SL f Break-Even ({entry}).",
                     parse_mode="HTML",
+                )
+                send_ntfy(
+                    f"TP1 DREB - {name} ({direction})",
+                    f"Entry: {entry} | TP1: {tp1} | Wa9t: {hit_time} | Break-Even: {entry}",
+                    priority="high",
+                    tags="dart",
                 )
                 trade["tp1_hit"] = True
                 changed = True
@@ -701,6 +738,12 @@ if __name__ == "__main__":
     rep, rep_charts = daily_report(state)
     if rep:
         if send_telegram(rep, parse_mode="HTML"):
+            send_ntfy(
+                "RAPPORT DYAL LYOUMA",
+                f"Wsselk rapport f Telegram ({len(rep_charts)} saf9a + chart).",
+                priority="default",
+                tags="bar_chart",
+            )
             for item in rep_charts:
                 send_telegram_photo(item["photo"], item["caption"])
             state["_last_report_date"] = datetime.now().strftime("%Y-%m-%d")
@@ -727,6 +770,12 @@ if __name__ == "__main__":
                         res["chart_simple"], "📊 Tswira 2: Zoom 50 candles - Entry / SL / TP / MA20 / MA50"
                     )
                     if ok1 or ok2:
+                        send_ntfy(
+                            f"{res['name']} - {res['direction']} ({res['entry']})",
+                            f"SL: {res['sl']} | TP1: {res['tp1']} | TP2: {res['tp2']} — Chouf chart f Telegram.",
+                            priority="urgent",
+                            tags="rotating_light",
+                        )
                         daily_count += 1
                         state[res["sym"]] = res["signal_key"]
                         state["_daily_count"] = daily_count
