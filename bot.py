@@ -440,6 +440,14 @@ def check_pair(sym, name, decimals, state):
 
     return {
         "sym": sym,
+        "name": name,
+        "decimals": decimals,
+        "direction": sig["direction"],
+        "entry": sig["entry"],
+        "sl": sig["sl"],
+        "tp1": sig["tp1"],
+        "tp2": sig["tp2"],
+        "candle_time": sig["candle_time"],
         "signal_key": signal_key,
         "msg": msg,
         "chart_real": chart_real,
@@ -583,9 +591,113 @@ def daily_report(state):
     return "\n\n".join(sections), charts
 
 
+def check_open_trades(state):
+    open_trades = state.get("_open_trades", [])
+    if not open_trades:
+        return False
+
+    changed = False
+    still_open = []
+    df_cache = {}
+
+    for trade in open_trades:
+        if trade.get("closed"):
+            changed = True
+            continue
+
+        sym = trade["sym"]
+        if sym not in df_cache:
+            try:
+                raw_df = yf.download(sym, period="5d", interval="15m", progress=False)
+                df_cache[sym] = normalize_df(raw_df)
+            except Exception as exc:
+                print(f"yfinance error (tracking) for {trade['name']}: {exc}")
+                df_cache[sym] = None
+
+        df = df_cache[sym]
+        if df is None or df.empty:
+            still_open.append(trade)
+            continue
+
+        opened_at_str = str(trade["opened_at"])
+        after_df = df[df.index.astype(str) > opened_at_str]
+        if after_df.empty:
+            still_open.append(trade)
+            continue
+
+        direction = trade["direction"]
+        sl = float(trade["sl"])
+        tp1 = float(trade["tp1"])
+        tp2 = float(trade["tp2"])
+        entry = trade["entry"]
+        name = trade["name"]
+        arrow = "🟢 BUY" if direction == "BUY" else "🔴 SELL"
+
+        closed_now = False
+        for idx, row in after_df.iterrows():
+            high = float(row["High"])
+            low = float(row["Low"])
+            hit_time = idx.strftime("%H:%M") if hasattr(idx, "strftime") else str(idx)[11:16]
+
+            if direction == "BUY":
+                hit_sl = low <= sl
+                hit_tp2 = high >= tp2
+                hit_tp1 = high >= tp1
+            else:
+                hit_sl = high >= sl
+                hit_tp2 = low <= tp2
+                hit_tp1 = low <= tp1
+
+            if hit_sl:
+                send_telegram(
+                    f"⛔ <b>SL DREB — {name} ({arrow})</b>\n\n"
+                    f"• Entry: <code>{entry}</code>\n"
+                    f"• SL: <code>{sl}</code>\n"
+                    f"• Wa9t: {hit_time}",
+                    parse_mode="HTML",
+                )
+                closed_now = True
+                changed = True
+                break
+
+            if hit_tp2:
+                send_telegram(
+                    f"🔥 <b>TP2 DREB — {name} ({arrow})</b>\n\n"
+                    f"• Entry: <code>{entry}</code>\n"
+                    f"• TP2 (1:2): <code>{tp2}</code>\n"
+                    f"• Wa9t: {hit_time}\n\n"
+                    f"🎉 Mabrouk! Saf9a salaat b rba7 kamil.",
+                    parse_mode="HTML",
+                )
+                closed_now = True
+                changed = True
+                break
+
+            if not trade.get("tp1_hit") and hit_tp1:
+                send_telegram(
+                    f"🎯 <b>TP1 DREB — {name} ({arrow})</b>\n\n"
+                    f"• Entry: <code>{entry}</code>\n"
+                    f"• TP1 (1:1): <code>{tp1}</code>\n"
+                    f"• Wa9t: {hit_time}\n\n"
+                    f"💡 T9der tsadd nos l'lot o dir SL f Break-Even ({entry}).",
+                    parse_mode="HTML",
+                )
+                trade["tp1_hit"] = True
+                changed = True
+
+        if not closed_now:
+            still_open.append(trade)
+
+    if changed:
+        state["_open_trades"] = still_open
+    return changed
+
+
 if __name__ == "__main__":
     print(f"Start check @ {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
     state = load_state()
+    if check_open_trades(state):
+        save_state(state)
     rep, rep_charts = daily_report(state)
     if rep:
         if send_telegram(rep, parse_mode="HTML"):
@@ -618,5 +730,24 @@ if __name__ == "__main__":
                         daily_count += 1
                         state[res["sym"]] = res["signal_key"]
                         state["_daily_count"] = daily_count
+                        open_trades = state.setdefault("_open_trades", [])
+                        trade_id = f"{res['sym']}|{res['signal_key']}"
+                        if not any(t.get("id") == trade_id for t in open_trades):
+                            open_trades.append(
+                                {
+                                    "id": trade_id,
+                                    "sym": res["sym"],
+                                    "name": res["name"],
+                                    "direction": res["direction"],
+                                    "entry": res["entry"],
+                                    "sl": res["sl"],
+                                    "tp1": res["tp1"],
+                                    "tp2": res["tp2"],
+                                    "decimals": res["decimals"],
+                                    "opened_at": res["candle_time"],
+                                    "tp1_hit": False,
+                                    "closed": False,
+                                }
+                            )
                         save_state(state)
     print("Tm ✅")
