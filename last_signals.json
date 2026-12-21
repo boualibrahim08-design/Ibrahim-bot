@@ -2,50 +2,7 @@
   "_daily_date": "2026-12-21",
   "_daily_count": 2,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
-  "_open_trades": [
-    {
-      "id": "GC=F|BUY|2026-12-20 20:30:00-05:00",
-      "sym": "GC=F",
-      "name": "XAU/USD",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (64.8) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 3687.7,
-      "sl": 3676.18,
-      "tp1": 3699.22,
-      "tp2": 3710.74,
-      "decimals": 2,
-      "opened_at": "2026-12-20 20:30:00-05:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
-      "id": "SI=F|BUY|2026-12-20 20:30:00-05:00",
-      "sym": "SI=F",
-      "name": "XAG/USD",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (67.7) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 43.435,
-      "sl": 43.165,
-      "tp1": 43.705,
-      "tp2": 43.975,
-      "decimals": 3,
-      "opened_at": "2026-12-20 20:30:00-05:00",
-      "tp1_hit": false,
-      "closed": false
-    }
-  ],
+  "_open_trades": [],
   "_closed_trades": [
     {
       "id": "BTC-USD|BUY|2026-12-19 14:30:00+00:00",
@@ -86,6 +43,50 @@
       "tp2": 47445.06,
       "reasons_ok": [],
       "notes": ""
+    },
+    {
+      "id": "GC=F|BUY|2026-12-20 20:30:00-05:00",
+      "date": "2026-12-20",
+      "hour": 21,
+      "pair": "XAU/USD",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 3687.7,
+      "sl": 3676.18,
+      "tp1": 3699.22,
+      "tp2": 3710.74,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (64.8) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (64.8) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "SI=F|BUY|2026-12-20 20:30:00-05:00",
+      "date": "2026-12-20",
+      "hour": 21,
+      "pair": "XAG/USD",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 43.435,
+      "sl": 43.165,
+      "tp1": 43.705,
+      "tp2": 43.975,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (67.7) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (67.7) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-20 20:30:00-05:00",
