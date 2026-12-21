@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-21",
-  "_daily_count": 16,
+  "_daily_count": 20,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -21,7 +21,7 @@
       "tp2": 42.383,
       "decimals": 3,
       "opened_at": "2026-12-21 03:00:00-05:00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "closed": false
     },
     {
@@ -42,27 +42,6 @@
       "tp2": 7418.93,
       "decimals": 2,
       "opened_at": "2026-12-21 03:00:00-05:00",
-      "tp1_hit": true,
-      "closed": false
-    },
-    {
-      "id": "GC=F|SELL|2026-12-21 04:00:00-05:00",
-      "sym": "GC=F",
-      "name": "XAU/USD",
-      "direction": "SELL",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 < MA50 \u2705",
-        "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (32.4) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 3663.2,
-      "sl": 3671.46,
-      "tp1": 3654.94,
-      "tp2": 3646.68,
-      "decimals": 2,
-      "opened_at": "2026-12-21 04:00:00-05:00",
       "tp1_hit": true,
       "closed": false
     },
@@ -109,27 +88,6 @@
       "closed": false
     },
     {
-      "id": "SI=F|SELL|2026-12-21 08:00:00-05:00",
-      "sym": "SI=F",
-      "name": "XAG/USD",
-      "direction": "SELL",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 < MA50 \u2705",
-        "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (41.5) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 42.865,
-      "sl": 43.006,
-      "tp1": 42.724,
-      "tp2": 42.582,
-      "decimals": 3,
-      "opened_at": "2026-12-21 08:00:00-05:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
       "id": "YM=F|BUY|2026-12-21 08:00:00-05:00",
       "sym": "YM=F",
       "name": "US30",
@@ -168,6 +126,90 @@
       "tp2": 7430.16,
       "decimals": 2,
       "opened_at": "2026-12-21 08:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "GC=F|SELL|2026-12-21 09:00:00-05:00",
+      "sym": "GC=F",
+      "name": "XAU/USD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "Kser Low (Breakdown) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 3640.6,
+      "sl": 3650.13,
+      "tp1": 3631.08,
+      "tp2": 3621.55,
+      "decimals": 2,
+      "opened_at": "2026-12-21 09:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "SI=F|SELL|2026-12-21 09:00:00-05:00",
+      "sym": "SI=F",
+      "name": "XAG/USD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "Kser Low (Breakdown) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 42.54,
+      "sl": 42.724,
+      "tp1": 42.356,
+      "tp2": 42.171,
+      "decimals": 3,
+      "opened_at": "2026-12-21 09:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "YM=F|BUY|2026-12-21 09:00:00-05:00",
+      "sym": "YM=F",
+      "name": "US30",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (63.0) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 50186.0,
+      "sl": 50121.18,
+      "tp1": 50250.82,
+      "tp2": 50315.64,
+      "decimals": 2,
+      "opened_at": "2026-12-21 09:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "ES=F|BUY|2026-12-21 09:00:00-05:00",
+      "sym": "ES=F",
+      "name": "US500",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (55.0) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 7409.75,
+      "sl": 7400.27,
+      "tp1": 7419.23,
+      "tp2": 7428.71,
+      "decimals": 2,
+      "opened_at": "2026-12-21 09:00:00-05:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -388,12 +430,56 @@
         "Volume tale3 \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | Kser High (Breakout) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "GC=F|SELL|2026-12-21 04:00:00-05:00",
+      "date": "2026-12-21",
+      "hour": 8,
+      "pair": "XAU/USD",
+      "direction": "SELL",
+      "score": 80,
+      "result": "TP2",
+      "riskUsd": 10,
+      "pnl": 20,
+      "entry": 3663.2,
+      "sl": 3671.46,
+      "tp1": 3654.94,
+      "tp2": 3646.68,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (32.4) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (32.4) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "SI=F|SELL|2026-12-21 08:00:00-05:00",
+      "date": "2026-12-21",
+      "hour": 8,
+      "pair": "XAG/USD",
+      "direction": "SELL",
+      "score": 80,
+      "result": "TP2",
+      "riskUsd": 10,
+      "pnl": 20,
+      "entry": 42.865,
+      "sl": 43.006,
+      "tp1": 42.724,
+      "tp2": 42.582,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (41.5) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (41.5) \u2705 | Volume tale3 \u2705"
     }
   ],
-  "GC=F": "SELL|2026-12-21 04:00:00-05:00",
-  "SI=F": "SELL|2026-12-21 08:00:00-05:00",
-  "YM=F": "BUY|2026-12-21 08:00:00-05:00",
+  "GC=F": "SELL|2026-12-21 09:00:00-05:00",
+  "SI=F": "SELL|2026-12-21 09:00:00-05:00",
+  "YM=F": "BUY|2026-12-21 09:00:00-05:00",
   "NQ=F": "BUY|2026-12-21 04:00:00-05:00",
-  "ES=F": "BUY|2026-12-21 08:00:00-05:00",
+  "ES=F": "BUY|2026-12-21 09:00:00-05:00",
   "EURUSD=X": "BUY|2026-12-21 10:15:00+00:00"
 }
