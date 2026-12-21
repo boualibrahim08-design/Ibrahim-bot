@@ -14,6 +14,8 @@ STATE_FILE = os.getenv("STATE_FILE", "last_signals.json")
 MIN_SCORE = int(os.getenv("MIN_SCORE", "80"))
 MAX_DAILY_SIGNALS = int(os.getenv("MAX_DAILY_SIGNALS", "0"))  # 0 = bla limite
 NTFY_TOPIC = os.getenv("NTFY_TOPIC", "Brahim-24h-signal")
+COOLDOWN_MINUTES = int(os.getenv("COOLDOWN_MINUTES", "60"))
+US_INDICES = {"US30", "US500", "NAS100"}
 
 # (symbol, display_name, price_decimals)
 PAIRS = [
@@ -179,6 +181,9 @@ def evaluate_signal(closed_df, decimals=2):
     ]
     if has_volume:
         buy_checks.append((vol > vol_avg, "Volume tale3 ✅"))
+    else:
+        open_p = float(closed_df["Open"].iloc[-1])
+        buy_checks.append((price > open_p, "Bougie khadra (Bullish confirmation) ✅"))
 
     # --- SELL conditions ---
     sell_checks = [
@@ -189,6 +194,9 @@ def evaluate_signal(closed_df, decimals=2):
     ]
     if has_volume:
         sell_checks.append((vol > vol_avg, "Volume tale3 ✅"))
+    else:
+        open_p = float(closed_df["Open"].iloc[-1])
+        sell_checks.append((price < open_p, "Bougie 7amra (Bearish confirmation) ✅"))
 
     buy_ok = [text for ok, text in buy_checks if ok]
     sell_ok = [text for ok, text in sell_checks if ok]
@@ -422,6 +430,31 @@ def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=
             return None
 
 
+def _can_open_trade(sym, name, state, candle_time_str):
+    open_trades = state.get("_open_trades", [])
+    # Rule 1: Never stack two open trades on the same pair
+    if any(t.get("sym") == sym and not t.get("closed") for t in open_trades):
+        print(f"{name}: deja 3ndna saf9a maftou7a — skip.")
+        return False
+    # Rule 2: Max 1 open trade across correlated US indices (US30 / US500 / NAS100)
+    if name in US_INDICES and any(t.get("name") in US_INDICES and not t.get("closed") for t in open_trades):
+        print(f"{name}: deja 3ndna saf9a maftou7a f US Indices — skip.")
+        return False
+    # Rule 3: Cooldown per pair so we don't spam entries every 15m
+    last_ts_str = state.get("_last_open_ts", {}).get(sym)
+    if last_ts_str and COOLDOWN_MINUTES > 0:
+        try:
+            last_dt = pd.to_datetime(last_ts_str, utc=True)
+            cur_dt = pd.to_datetime(candle_time_str, utc=True)
+            diff_min = (cur_dt - last_dt).total_seconds() / 60.0
+            if 0 <= diff_min < COOLDOWN_MINUTES:
+                print(f"{name}: cooldown ({int(diff_min)}/{COOLDOWN_MINUTES}m) — skip.")
+                return False
+        except Exception:
+            pass
+    return True
+
+
 def check_pair(sym, name, decimals, state):
     try:
         raw_df = yf.download(sym, period="5d", interval="15m", progress=False)
@@ -443,10 +476,12 @@ def check_pair(sym, name, decimals, state):
     if state.get(sym) == signal_key:
         print(f"{name}: signal {signal_key} deja tsift.")
         return None
+    if not _can_open_trade(sym, name, state, sig["candle_time"]):
+        return None
 
     arrow = "🟢 BUY" if sig["direction"] == "BUY" else "🔴 SELL"
     now_str = datetime.now().strftime("%H:%M")
-    vol_note = "" if sig["has_volume"] else "\nℹ️ Volume ma kaynch f Yahoo l had pair (Score b 4 chorot)"
+    vol_note = "" if sig["has_volume"] else "\nℹ️ Forex: confirmation b bougie (5 chorot)"
     msg = (
         f"✅ SAF9A DKHLET - {name} ({arrow}) - {now_str}\n\n"
         f"🔥 Score: {sig['score']}/100\n"
@@ -821,6 +856,7 @@ if __name__ == "__main__":
                         daily_count += 1
                         state[res["sym"]] = res["signal_key"]
                         state["_daily_count"] = daily_count
+                        state.setdefault("_last_open_ts", {})[res["sym"]] = res["candle_time"]
                         open_trades = state.setdefault("_open_trades", [])
                         trade_id = f"{res['sym']}|{res['signal_key']}"
                         if not any(t.get("id") == trade_id for t in open_trades):
