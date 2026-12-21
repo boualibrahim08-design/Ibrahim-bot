@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-21",
-  "_daily_count": 24,
+  "_daily_count": 25,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -63,6 +63,27 @@
       "tp2": 27888.34,
       "decimals": 2,
       "opened_at": "2026-12-21 10:45:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "ES=F|BUY|2026-12-21 12:30:00-05:00",
+      "sym": "ES=F",
+      "name": "US500",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (48.5) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 7406.5,
+      "sl": 7382.42,
+      "tp1": 7430.58,
+      "tp2": 7454.66,
+      "decimals": 2,
+      "opened_at": "2026-12-21 12:30:00-05:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -575,6 +596,6 @@
   "SI=F": "SELL|2026-12-21 09:00:00-05:00",
   "YM=F": "BUY|2026-12-21 10:45:00-05:00",
   "NQ=F": "SELL|2026-12-21 10:45:00-05:00",
-  "ES=F": "BUY|2026-12-21 10:45:00-05:00",
+  "ES=F": "BUY|2026-12-21 12:30:00-05:00",
   "EURUSD=X": "BUY|2026-12-21 10:15:00+00:00"
 }
