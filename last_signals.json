@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-21",
-  "_daily_count": 25,
+  "_daily_count": 27,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -42,7 +42,7 @@
       "tp2": 3619.67,
       "decimals": 2,
       "opened_at": "2026-12-21 10:45:00-05:00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "closed": false
     },
     {
@@ -84,6 +84,48 @@
       "tp2": 7454.66,
       "decimals": 2,
       "opened_at": "2026-12-21 12:30:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "GC=F|SELL|2026-12-21 13:15:00-05:00",
+      "sym": "GC=F",
+      "name": "XAU/USD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (43.5) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 3635.8,
+      "sl": 3644.76,
+      "tp1": 3626.84,
+      "tp2": 3617.89,
+      "decimals": 2,
+      "opened_at": "2026-12-21 13:15:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "SI=F|SELL|2026-12-21 13:15:00-05:00",
+      "sym": "SI=F",
+      "name": "XAG/USD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (50.0) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 42.26,
+      "sl": 42.435,
+      "tp1": 42.085,
+      "tp2": 41.91,
+      "decimals": 3,
+      "opened_at": "2026-12-21 13:15:00-05:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -592,8 +634,8 @@
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (59.9) \u2705 | Volume tale3 \u2705"
     }
   ],
-  "GC=F": "SELL|2026-12-21 10:45:00-05:00",
-  "SI=F": "SELL|2026-12-21 09:00:00-05:00",
+  "GC=F": "SELL|2026-12-21 13:15:00-05:00",
+  "SI=F": "SELL|2026-12-21 13:15:00-05:00",
   "YM=F": "BUY|2026-12-21 10:45:00-05:00",
   "NQ=F": "SELL|2026-12-21 10:45:00-05:00",
   "ES=F": "BUY|2026-12-21 12:30:00-05:00",
