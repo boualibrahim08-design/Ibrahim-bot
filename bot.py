@@ -14,7 +14,7 @@ STATE_FILE = os.getenv("STATE_FILE", "last_signals.json")
 MIN_SCORE = int(os.getenv("MIN_SCORE", "80"))
 MAX_DAILY_SIGNALS = int(os.getenv("MAX_DAILY_SIGNALS", "0"))  # 0 = bla limite
 NTFY_TOPIC = os.getenv("NTFY_TOPIC", "Brahim-24h-signal")
-COOLDOWN_MINUTES = int(os.getenv("COOLDOWN_MINUTES", "60"))
+COOLDOWN_MINUTES = int(os.getenv("COOLDOWN_MINUTES", "120"))
 US_INDICES = {"US30", "US500", "NAS100"}
 
 # (symbol, display_name, price_decimals)
@@ -24,9 +24,7 @@ PAIRS = [
     ("GBPUSD=X", "GBP/USD", 5),
     ("USDJPY=X", "USD/JPY", 3),
     ("AUDUSD=X", "AUD/USD", 5),
-    ("USDCAD=X", "USD/CAD", 5),
     ("USDCHF=X", "USD/CHF", 5),
-    ("GBPJPY=X", "GBP/JPY", 3),
     # Metals
     ("GC=F", "XAU/USD", 2),
     ("SI=F", "XAG/USD", 3),
