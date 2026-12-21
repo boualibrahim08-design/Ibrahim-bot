@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-21",
-  "_daily_count": 11,
+  "_daily_count": 13,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -20,27 +20,6 @@
       "tp1": 42.616,
       "tp2": 42.383,
       "decimals": 3,
-      "opened_at": "2026-12-21 03:00:00-05:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
-      "id": "NQ=F|BUY|2026-12-21 03:00:00-05:00",
-      "sym": "NQ=F",
-      "name": "NAS100",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (63.3) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 28302.0,
-      "sl": 28239.91,
-      "tp1": 28364.09,
-      "tp2": 28426.18,
-      "decimals": 2,
       "opened_at": "2026-12-21 03:00:00-05:00",
       "tp1_hit": false,
       "closed": false
@@ -130,7 +109,7 @@
       "closed": false
     },
     {
-      "id": "YM=F|BUY|2026-12-21 05:00:00-05:00",
+      "id": "YM=F|BUY|2026-12-21 06:45:00-05:00",
       "sym": "YM=F",
       "name": "US30",
       "direction": "BUY",
@@ -138,15 +117,36 @@
       "reasons_ok": [
         "MA20 > MA50 \u2705",
         "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (65.2) \u2705",
+        "Kser High (Breakout) \u2705",
         "Volume tale3 \u2705"
       ],
-      "entry": 50077.0,
-      "sl": 50018.71,
-      "tp1": 50135.29,
-      "tp2": 50193.57,
+      "entry": 50184.0,
+      "sl": 50123.36,
+      "tp1": 50244.64,
+      "tp2": 50305.29,
       "decimals": 2,
-      "opened_at": "2026-12-21 05:00:00-05:00",
+      "opened_at": "2026-12-21 06:45:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "ES=F|BUY|2026-12-21 06:45:00-05:00",
+      "sym": "ES=F",
+      "name": "US500",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "Kser High (Breakout) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 7414.25,
+      "sl": 7406.32,
+      "tp1": 7422.18,
+      "tp2": 7430.11,
+      "decimals": 2,
+      "opened_at": "2026-12-21 06:45:00-05:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -279,12 +279,56 @@
         "Volume tale3 \u2705"
       ],
       "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (53.8) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "NQ=F|BUY|2026-12-21 03:00:00-05:00",
+      "date": "2026-12-21",
+      "hour": 7,
+      "pair": "NAS100",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 28302.0,
+      "sl": 28239.91,
+      "tp1": 28364.09,
+      "tp2": 28426.18,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (63.3) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (63.3) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "YM=F|BUY|2026-12-21 05:00:00-05:00",
+      "date": "2026-12-21",
+      "hour": 7,
+      "pair": "US30",
+      "direction": "BUY",
+      "score": 80,
+      "result": "TP2",
+      "riskUsd": 10,
+      "pnl": 20,
+      "entry": 50077.0,
+      "sl": 50018.71,
+      "tp1": 50135.29,
+      "tp2": 50193.57,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (65.2) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (65.2) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "SELL|2026-12-21 04:00:00-05:00",
   "SI=F": "SELL|2026-12-21 03:00:00-05:00",
-  "YM=F": "BUY|2026-12-21 05:00:00-05:00",
+  "YM=F": "BUY|2026-12-21 06:45:00-05:00",
   "NQ=F": "BUY|2026-12-21 04:00:00-05:00",
-  "ES=F": "BUY|2026-12-21 03:00:00-05:00",
+  "ES=F": "BUY|2026-12-21 06:45:00-05:00",
   "EURUSD=X": "BUY|2026-12-21 10:15:00+00:00"
 }
