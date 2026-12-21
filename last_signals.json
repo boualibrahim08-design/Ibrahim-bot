@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-21",
-  "_daily_count": 27,
+  "_daily_count": 31,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -126,6 +126,90 @@
       "tp2": 41.91,
       "decimals": 3,
       "opened_at": "2026-12-21 13:15:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "GBPUSD=X|SELL|2026-12-21 20:45:00+00:00",
+      "sym": "GBPUSD=X",
+      "name": "GBP/USD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (53.9) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
+      ],
+      "entry": 1.27733,
+      "sl": 1.27795,
+      "tp1": 1.27672,
+      "tp2": 1.2761,
+      "decimals": 5,
+      "opened_at": "2026-12-21 20:45:00+00:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "USDJPY=X|BUY|2026-12-21 20:45:00+00:00",
+      "sym": "USDJPY=X",
+      "name": "USD/JPY",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (58.2) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "entry": 161.718,
+      "sl": 161.641,
+      "tp1": 161.795,
+      "tp2": 161.873,
+      "decimals": 3,
+      "opened_at": "2026-12-21 20:45:00+00:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "AUDUSD=X|BUY|2026-12-21 20:45:00+00:00",
+      "sym": "AUDUSD=X",
+      "name": "AUD/USD",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (63.9) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "entry": 0.64931,
+      "sl": 0.64895,
+      "tp1": 0.64967,
+      "tp2": 0.65003,
+      "decimals": 5,
+      "opened_at": "2026-12-21 20:45:00+00:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "USDCAD=X|SELL|2026-12-21 20:45:00+00:00",
+      "sym": "USDCAD=X",
+      "name": "USD/CAD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (35.7) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
+      ],
+      "entry": 1.43753,
+      "sl": 1.43887,
+      "tp1": 1.4362,
+      "tp2": 1.43486,
+      "decimals": 5,
+      "opened_at": "2026-12-21 20:45:00+00:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -639,5 +723,15 @@
   "YM=F": "BUY|2026-12-21 10:45:00-05:00",
   "NQ=F": "SELL|2026-12-21 10:45:00-05:00",
   "ES=F": "BUY|2026-12-21 12:30:00-05:00",
-  "EURUSD=X": "BUY|2026-12-21 10:15:00+00:00"
+  "EURUSD=X": "BUY|2026-12-21 10:15:00+00:00",
+  "GBPUSD=X": "SELL|2026-12-21 20:45:00+00:00",
+  "_last_open_ts": {
+    "GBPUSD=X": "2026-12-21 20:45:00+00:00",
+    "USDJPY=X": "2026-12-21 20:45:00+00:00",
+    "AUDUSD=X": "2026-12-21 20:45:00+00:00",
+    "USDCAD=X": "2026-12-21 20:45:00+00:00"
+  },
+  "USDJPY=X": "BUY|2026-12-21 20:45:00+00:00",
+  "AUDUSD=X": "BUY|2026-12-21 20:45:00+00:00",
+  "USDCAD=X": "SELL|2026-12-21 20:45:00+00:00"
 }
