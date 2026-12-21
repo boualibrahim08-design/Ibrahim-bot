@@ -1,8 +1,93 @@
 {
   "_daily_date": "2026-12-21",
-  "_daily_count": 3,
+  "_daily_count": 7,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
-  "_open_trades": [],
+  "_open_trades": [
+    {
+      "id": "SI=F|SELL|2026-12-21 03:00:00-05:00",
+      "sym": "SI=F",
+      "name": "XAG/USD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "Kser Low (Breakdown) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 42.85,
+      "sl": 43.084,
+      "tp1": 42.616,
+      "tp2": 42.383,
+      "decimals": 3,
+      "opened_at": "2026-12-21 03:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "NQ=F|BUY|2026-12-21 03:00:00-05:00",
+      "sym": "NQ=F",
+      "name": "NAS100",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (63.3) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 28302.0,
+      "sl": 28239.91,
+      "tp1": 28364.09,
+      "tp2": 28426.18,
+      "decimals": 2,
+      "opened_at": "2026-12-21 03:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "YM=F|SELL|2026-12-21 03:00:00-05:00",
+      "sym": "YM=F",
+      "name": "US30",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (53.8) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 49983.0,
+      "sl": 50048.04,
+      "tp1": 49917.96,
+      "tp2": 49852.93,
+      "decimals": 2,
+      "opened_at": "2026-12-21 03:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "ES=F|BUY|2026-12-21 03:00:00-05:00",
+      "sym": "ES=F",
+      "name": "US500",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (60.7) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 7395.25,
+      "sl": 7383.41,
+      "tp1": 7407.09,
+      "tp2": 7418.93,
+      "decimals": 2,
+      "opened_at": "2026-12-21 03:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    }
+  ],
   "_closed_trades": [
     {
       "id": "BTC-USD|BUY|2026-12-19 14:30:00+00:00",
@@ -112,6 +197,8 @@
     }
   ],
   "GC=F": "BUY|2026-12-20 20:30:00-05:00",
-  "SI=F": "BUY|2026-12-20 20:30:00-05:00",
-  "YM=F": "SELL|2026-12-21 00:15:00-05:00"
+  "SI=F": "SELL|2026-12-21 03:00:00-05:00",
+  "YM=F": "SELL|2026-12-21 03:00:00-05:00",
+  "NQ=F": "BUY|2026-12-21 03:00:00-05:00",
+  "ES=F": "BUY|2026-12-21 03:00:00-05:00"
 }
