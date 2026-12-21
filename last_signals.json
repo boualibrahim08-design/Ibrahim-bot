@@ -2,29 +2,7 @@
   "_daily_date": "2026-12-21",
   "_daily_count": 3,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
-  "_open_trades": [
-    {
-      "id": "YM=F|SELL|2026-12-21 00:15:00-05:00",
-      "sym": "YM=F",
-      "name": "US30",
-      "direction": "SELL",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 < MA50 \u2705",
-        "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (52.0) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 49962.0,
-      "sl": 50018.89,
-      "tp1": 49905.11,
-      "tp2": 49848.21,
-      "decimals": 2,
-      "opened_at": "2026-12-21 00:15:00-05:00",
-      "tp1_hit": false,
-      "closed": false
-    }
-  ],
+  "_open_trades": [],
   "_closed_trades": [
     {
       "id": "BTC-USD|BUY|2026-12-19 14:30:00+00:00",
@@ -109,6 +87,28 @@
         "Volume tale3 \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (67.7) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "YM=F|SELL|2026-12-21 00:15:00-05:00",
+      "date": "2026-12-21",
+      "hour": 0,
+      "pair": "US30",
+      "direction": "SELL",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 49962.0,
+      "sl": 50018.89,
+      "tp1": 49905.11,
+      "tp2": 49848.21,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (52.0) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (52.0) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-20 20:30:00-05:00",
