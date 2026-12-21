@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-21",
-  "_daily_count": 9,
+  "_daily_count": 11,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -105,6 +105,48 @@
       "tp2": 28398.16,
       "decimals": 2,
       "opened_at": "2026-12-21 04:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "EURUSD=X|BUY|2026-12-21 10:15:00+00:00",
+      "sym": "EURUSD=X",
+      "name": "EUR/USD",
+      "direction": "BUY",
+      "score": 100,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (61.1) \u2705",
+        "Kser High (Breakout) \u2705"
+      ],
+      "entry": 1.07021,
+      "sl": 1.0692,
+      "tp1": 1.07121,
+      "tp2": 1.07221,
+      "decimals": 5,
+      "opened_at": "2026-12-21 10:15:00+00:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "YM=F|BUY|2026-12-21 05:00:00-05:00",
+      "sym": "YM=F",
+      "name": "US30",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (65.2) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 50077.0,
+      "sl": 50018.71,
+      "tp1": 50135.29,
+      "tp2": 50193.57,
+      "decimals": 2,
+      "opened_at": "2026-12-21 05:00:00-05:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -241,7 +283,8 @@
   ],
   "GC=F": "SELL|2026-12-21 04:00:00-05:00",
   "SI=F": "SELL|2026-12-21 03:00:00-05:00",
-  "YM=F": "SELL|2026-12-21 03:00:00-05:00",
+  "YM=F": "BUY|2026-12-21 05:00:00-05:00",
   "NQ=F": "BUY|2026-12-21 04:00:00-05:00",
-  "ES=F": "BUY|2026-12-21 03:00:00-05:00"
+  "ES=F": "BUY|2026-12-21 03:00:00-05:00",
+  "EURUSD=X": "BUY|2026-12-21 10:15:00+00:00"
 }
