@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-22",
-  "_daily_count": 5,
+  "_daily_count": 6,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -46,44 +46,23 @@
       "closed": false
     },
     {
-      "id": "AUDUSD=X|SELL|2026-12-22 04:00:00+00:00",
-      "sym": "AUDUSD=X",
-      "name": "AUD/USD",
+      "id": "EURUSD=X|SELL|2026-12-22 06:00:00+00:00",
+      "sym": "EURUSD=X",
+      "name": "EUR/USD",
       "direction": "SELL",
       "score": 80,
       "reasons_ok": [
         "MA20 < MA50 \u2705",
         "Prix t7t MA20 w MA50 \u2705",
-        "Kser Low (Breakdown) \u2705",
+        "RSI mzyan l SELL (40.0) \u2705",
         "Bougie 7amra (Bearish confirmation) \u2705"
       ],
-      "entry": 0.64826,
-      "sl": 0.6487,
-      "tp1": 0.64781,
-      "tp2": 0.64736,
+      "entry": 1.06883,
+      "sl": 1.06924,
+      "tp1": 1.06843,
+      "tp2": 1.06802,
       "decimals": 5,
-      "opened_at": "2026-12-22 04:00:00+00:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
-      "id": "GBPUSD=X|SELL|2026-12-22 05:00:00+00:00",
-      "sym": "GBPUSD=X",
-      "name": "GBP/USD",
-      "direction": "SELL",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 < MA50 \u2705",
-        "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (42.9) \u2705",
-        "Bougie 7amra (Bearish confirmation) \u2705"
-      ],
-      "entry": 1.27592,
-      "sl": 1.27649,
-      "tp1": 1.27535,
-      "tp2": 1.27477,
-      "decimals": 5,
-      "opened_at": "2026-12-22 05:00:00+00:00",
+      "opened_at": "2026-12-22 06:00:00+00:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -854,6 +833,50 @@
         "Bougie khadra (Bullish confirmation) \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (51.7) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
+    },
+    {
+      "id": "AUDUSD=X|SELL|2026-12-22 04:00:00+00:00",
+      "date": "2026-12-22",
+      "hour": 5,
+      "pair": "AUD/USD",
+      "direction": "SELL",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 0.64826,
+      "sl": 0.6487,
+      "tp1": 0.64781,
+      "tp2": 0.64736,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "Kser Low (Breakdown) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | Kser Low (Breakdown) \u2705 | Bougie 7amra (Bearish confirmation) \u2705"
+    },
+    {
+      "id": "GBPUSD=X|SELL|2026-12-22 05:00:00+00:00",
+      "date": "2026-12-22",
+      "hour": 5,
+      "pair": "GBP/USD",
+      "direction": "SELL",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 1.27592,
+      "sl": 1.27649,
+      "tp1": 1.27535,
+      "tp2": 1.27477,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (42.9) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (42.9) \u2705 | Bougie 7amra (Bearish confirmation) \u2705"
     }
   ],
   "GC=F": "SELL|2026-12-21 13:15:00-05:00",
@@ -861,7 +884,7 @@
   "YM=F": "BUY|2026-12-21 10:45:00-05:00",
   "NQ=F": "SELL|2026-12-21 10:45:00-05:00",
   "ES=F": "BUY|2026-12-21 12:30:00-05:00",
-  "EURUSD=X": "BUY|2026-12-21 10:15:00+00:00",
+  "EURUSD=X": "SELL|2026-12-22 06:00:00+00:00",
   "GBPUSD=X": "SELL|2026-12-22 05:00:00+00:00",
   "_last_open_ts": {
     "GBPUSD=X": "2026-12-22 05:00:00+00:00",
@@ -869,7 +892,8 @@
     "AUDUSD=X": "2026-12-22 04:00:00+00:00",
     "USDCAD=X": "2026-12-21 20:45:00+00:00",
     "USDCHF=X": "2026-12-21 21:30:00+00:00",
-    "SI=F": "2026-12-21 21:45:00-05:00"
+    "SI=F": "2026-12-21 21:45:00-05:00",
+    "EURUSD=X": "2026-12-22 06:00:00+00:00"
   },
   "USDJPY=X": "BUY|2026-12-22 01:00:00+00:00",
   "AUDUSD=X": "SELL|2026-12-22 04:00:00+00:00",
