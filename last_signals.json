@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-22",
-  "_daily_count": 21,
+  "_daily_count": 22,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -47,27 +47,6 @@
       "closed": false
     },
     {
-      "id": "AUDUSD=X|BUY|2026-12-22 15:00:00+00:00",
-      "sym": "AUDUSD=X",
-      "name": "AUD/USD",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (56.5) \u2705",
-        "Bougie khadra (Bullish confirmation) \u2705"
-      ],
-      "entry": 0.65087,
-      "sl": 0.65031,
-      "tp1": 0.65143,
-      "tp2": 0.65199,
-      "decimals": 5,
-      "opened_at": "2026-12-22 15:00:00+00:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
       "id": "GC=F|BUY|2026-12-22 09:45:00-05:00",
       "sym": "GC=F",
       "name": "XAU/USD",
@@ -89,23 +68,23 @@
       "closed": false
     },
     {
-      "id": "NQ=F|SELL|2026-12-22 09:45:00-05:00",
-      "sym": "NQ=F",
-      "name": "NAS100",
+      "id": "YM=F|SELL|2026-12-22 10:45:00-05:00",
+      "sym": "YM=F",
+      "name": "US30",
       "direction": "SELL",
       "score": 80,
       "reasons_ok": [
         "MA20 < MA50 \u2705",
         "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (37.5) \u2705",
+        "RSI mzyan l SELL (37.0) \u2705",
         "Volume tale3 \u2705"
       ],
-      "entry": 27741.5,
-      "sl": 27826.92,
-      "tp1": 27656.08,
-      "tp2": 27570.66,
+      "entry": 50154.0,
+      "sl": 50279.89,
+      "tp1": 50028.11,
+      "tp2": 49902.21,
       "decimals": 2,
-      "opened_at": "2026-12-22 09:45:00-05:00",
+      "opened_at": "2026-12-22 10:45:00-05:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -1206,11 +1185,55 @@
         "Volume tale3 \u2705"
       ],
       "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (49.2) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "AUDUSD=X|BUY|2026-12-22 15:00:00+00:00",
+      "date": "2026-12-22",
+      "hour": 16,
+      "pair": "AUD/USD",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 0.65087,
+      "sl": 0.65031,
+      "tp1": 0.65143,
+      "tp2": 0.65199,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (56.5) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (56.5) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
+    },
+    {
+      "id": "NQ=F|SELL|2026-12-22 09:45:00-05:00",
+      "date": "2026-12-22",
+      "hour": 10,
+      "pair": "NAS100",
+      "direction": "SELL",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 27741.5,
+      "sl": 27826.92,
+      "tp1": 27656.08,
+      "tp2": 27570.66,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (37.5) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (37.5) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-22 09:45:00-05:00",
   "SI=F": "SELL|2026-12-22 05:00:00-05:00",
-  "YM=F": "SELL|2026-12-22 08:45:00-05:00",
+  "YM=F": "SELL|2026-12-22 10:45:00-05:00",
   "NQ=F": "SELL|2026-12-22 09:45:00-05:00",
   "ES=F": "BUY|2026-12-21 12:30:00-05:00",
   "EURUSD=X": "SELL|2026-12-22 06:00:00+00:00",
@@ -1225,7 +1248,7 @@
     "EURUSD=X": "2026-12-22 06:00:00+00:00",
     "GC=F": "2026-12-22 09:45:00-05:00",
     "NQ=F": "2026-12-22 09:45:00-05:00",
-    "YM=F": "2026-12-22 08:45:00-05:00"
+    "YM=F": "2026-12-22 10:45:00-05:00"
   },
   "USDJPY=X": "SELL|2026-12-22 08:15:00+00:00",
   "AUDUSD=X": "BUY|2026-12-22 15:00:00+00:00",
