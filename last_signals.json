@@ -84,28 +84,7 @@
       "tp2": 1.28082,
       "decimals": 5,
       "opened_at": "2026-12-22 19:30:00+00:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
-      "id": "AUDUSD=X|BUY|2026-12-22 19:30:00+00:00",
-      "sym": "AUDUSD=X",
-      "name": "AUD/USD",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (52.7) \u2705",
-        "Bougie khadra (Bullish confirmation) \u2705"
-      ],
-      "entry": 0.65053,
-      "sl": 0.65018,
-      "tp1": 0.65088,
-      "tp2": 0.65123,
-      "decimals": 5,
-      "opened_at": "2026-12-22 19:30:00+00:00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "closed": false
     }
   ],
@@ -1316,6 +1295,28 @@
         "Bougie khadra (Bullish confirmation) \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (56.1) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
+    },
+    {
+      "id": "AUDUSD=X|BUY|2026-12-22 19:30:00+00:00",
+      "date": "2026-12-22",
+      "hour": 22,
+      "pair": "AUD/USD",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 0.65053,
+      "sl": 0.65018,
+      "tp1": 0.65088,
+      "tp2": 0.65123,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (52.7) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (52.7) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-22 09:45:00-05:00",
