@@ -46,27 +46,6 @@
       "closed": false
     },
     {
-      "id": "USDJPY=X|BUY|2026-12-22 17:00:00+00:00",
-      "sym": "USDJPY=X",
-      "name": "USD/JPY",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (56.1) \u2705",
-        "Bougie khadra (Bullish confirmation) \u2705"
-      ],
-      "entry": 161.668,
-      "sl": 161.579,
-      "tp1": 161.757,
-      "tp2": 161.845,
-      "decimals": 3,
-      "opened_at": "2026-12-22 17:00:00+00:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
       "id": "EURUSD=X|BUY|2026-12-22 17:45:00+00:00",
       "sym": "EURUSD=X",
       "name": "EUR/USD",
@@ -1315,6 +1294,28 @@
         "Volume tale3 \u2705"
       ],
       "notes": "Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (63.4) \u2705 | Kser High (Breakout) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "USDJPY=X|BUY|2026-12-22 17:00:00+00:00",
+      "date": "2026-12-22",
+      "hour": 22,
+      "pair": "USD/JPY",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 161.668,
+      "sl": 161.579,
+      "tp1": 161.757,
+      "tp2": 161.845,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (56.1) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (56.1) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-22 09:45:00-05:00",
