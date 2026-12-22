@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-22",
-  "_daily_count": 24,
+  "_daily_count": 26,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -84,6 +84,48 @@
       "tp2": 1.07207,
       "decimals": 5,
       "opened_at": "2026-12-22 17:45:00+00:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "GBPUSD=X|BUY|2026-12-22 19:30:00+00:00",
+      "sym": "GBPUSD=X",
+      "name": "GBP/USD",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (55.3) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "entry": 1.27934,
+      "sl": 1.27861,
+      "tp1": 1.28008,
+      "tp2": 1.28082,
+      "decimals": 5,
+      "opened_at": "2026-12-22 19:30:00+00:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "AUDUSD=X|BUY|2026-12-22 19:30:00+00:00",
+      "sym": "AUDUSD=X",
+      "name": "AUD/USD",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (52.7) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "entry": 0.65053,
+      "sl": 0.65018,
+      "tp1": 0.65088,
+      "tp2": 0.65123,
+      "decimals": 5,
+      "opened_at": "2026-12-22 19:30:00+00:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -1281,11 +1323,11 @@
   "NQ=F": "SELL|2026-12-22 09:45:00-05:00",
   "ES=F": "BUY|2026-12-21 12:30:00-05:00",
   "EURUSD=X": "BUY|2026-12-22 17:45:00+00:00",
-  "GBPUSD=X": "BUY|2026-12-22 11:45:00+00:00",
+  "GBPUSD=X": "BUY|2026-12-22 19:30:00+00:00",
   "_last_open_ts": {
-    "GBPUSD=X": "2026-12-22 11:45:00+00:00",
+    "GBPUSD=X": "2026-12-22 19:30:00+00:00",
     "USDJPY=X": "2026-12-22 17:00:00+00:00",
-    "AUDUSD=X": "2026-12-22 15:00:00+00:00",
+    "AUDUSD=X": "2026-12-22 19:30:00+00:00",
     "USDCAD=X": "2026-12-21 20:45:00+00:00",
     "USDCHF=X": "2026-12-22 11:45:00+00:00",
     "SI=F": "2026-12-22 05:00:00-05:00",
@@ -1295,7 +1337,7 @@
     "YM=F": "2026-12-22 10:45:00-05:00"
   },
   "USDJPY=X": "BUY|2026-12-22 17:00:00+00:00",
-  "AUDUSD=X": "BUY|2026-12-22 15:00:00+00:00",
+  "AUDUSD=X": "BUY|2026-12-22 19:30:00+00:00",
   "USDCAD=X": "SELL|2026-12-21 20:45:00+00:00",
   "USDCHF=X": "SELL|2026-12-22 11:45:00+00:00"
 }
