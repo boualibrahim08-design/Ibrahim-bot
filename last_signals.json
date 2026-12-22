@@ -86,27 +86,6 @@
       "opened_at": "2026-12-22 03:00:00-05:00",
       "tp1_hit": false,
       "closed": false
-    },
-    {
-      "id": "SI=F|SELL|2026-12-22 03:00:00-05:00",
-      "sym": "SI=F",
-      "name": "XAG/USD",
-      "direction": "SELL",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 < MA50 \u2705",
-        "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (34.3) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 41.415,
-      "sl": 41.688,
-      "tp1": 41.142,
-      "tp2": 40.87,
-      "decimals": 3,
-      "opened_at": "2026-12-22 03:00:00-05:00",
-      "tp1_hit": false,
-      "closed": false
     }
   ],
   "_closed_trades": [
@@ -985,6 +964,28 @@
         "Bougie khadra (Bullish confirmation) \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (61.5) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
+    },
+    {
+      "id": "SI=F|SELL|2026-12-22 03:00:00-05:00",
+      "date": "2026-12-22",
+      "hour": 4,
+      "pair": "XAG/USD",
+      "direction": "SELL",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 41.415,
+      "sl": 41.688,
+      "tp1": 41.142,
+      "tp2": 40.87,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (34.3) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (34.3) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "SELL|2026-12-22 03:00:00-05:00",
