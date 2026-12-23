@@ -15,7 +15,7 @@ def _run_sim(data_map, test_ts, min_score=80, cooldown_minutes=120):
     bot.MIN_SCORE = min_score
     bot.COOLDOWN_MINUTES = cooldown_minutes
 
-    state = {"_open_trades": [], "_last_open_ts": {}}
+    state = {"_open_trades": [], "_last_open_ts": {}, "_closed_trades": []}
     closed = []
     try:
         for ts in test_ts:
@@ -45,13 +45,20 @@ def _run_sim(data_map, test_ts, min_score=80, cooldown_minutes=120):
 
                 if hit_sl:
                     res = "TP1" if trade["tp1_hit"] else "SL"
-                    pnl = RISK_USD if res == "TP1" else -RISK_USD
-                    closed.append({**trade, "result": res, "pnl": pnl, "closed_at": str(ts)})
+                    pnl = RISK_USD * 0.5 if res == "TP1" else -RISK_USD
+                    date_str = str(ts)[:10]
+                    rec = {**trade, "result": res, "pnl": pnl, "date": date_str, "closed_at": str(ts)}
+                    closed.append(rec)
+                    state["_closed_trades"].append(rec)
                 elif hit_tp2:
-                    closed.append({**trade, "result": "TP2", "pnl": RISK_USD * 2, "closed_at": str(ts)})
+                    date_str = str(ts)[:10]
+                    rec = {**trade, "result": "TP2", "pnl": RISK_USD * 2, "date": date_str, "closed_at": str(ts)}
+                    closed.append(rec)
+                    state["_closed_trades"].append(rec)
                 else:
                     if not trade["tp1_hit"] and hit_tp1:
                         trade["tp1_hit"] = True
+                        trade["sl"] = float(trade["entry"])  # Move SL to Break-Even
                     still_open.append(trade)
             state["_open_trades"] = still_open
 
@@ -65,7 +72,7 @@ def _run_sim(data_map, test_ts, min_score=80, cooldown_minutes=120):
                 sig = bot.evaluate_signal(sub, decimals=decimals)
                 if not sig:
                     continue
-                if not bot._can_open_trade(sym, name, state, sig["candle_time"]):
+                if not bot._can_open_trade(sym, name, state, sig["candle_time"], direction=sig["direction"]):
                     continue
 
                 state["_last_open_ts"][sym] = sig["candle_time"]
@@ -182,7 +189,7 @@ def backtest_last_days(days=7):
 
     lines = [
         f"📊 <b>BACKTEST REALISTE — {days} ayam (M15)</b>",
-        f"⚙️ {len(bot.PAIRS)} pairs | Score≥{bot.MIN_SCORE} | Cooldown {bot.COOLDOWN_MINUTES}m",
+        f"⚙️ {len(bot.PAIRS)} pairs | Score≥{bot.MIN_SCORE} | Breakout={'ON' if bot.REQUIRE_BREAKOUT else 'OFF'} | MaxOpen={bot.MAX_OPEN_TRADES}",
         f"📌 Closed: <b>{m['total']}</b> (Open: {len(open_main)})",
         f"✅ Wins: <b>{m['wins']}</b> (TP2: {m['tp2']} | TP1: {m['tp1']}) | ⛔ SL: <b>{m['sl']}</b>",
         f"🎯 Win Rate: <b>{m['wr']:.1f}%</b> | PF: <b>{m['pf']:.2f}</b>",
