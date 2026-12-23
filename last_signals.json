@@ -23,27 +23,6 @@
       "opened_at": "2026-12-23 07:30:00+00:00",
       "tp1_hit": true,
       "closed": false
-    },
-    {
-      "id": "YM=F|BUY|2026-12-23 03:15:00-05:00",
-      "sym": "YM=F",
-      "name": "US30",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (60.1) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 50216.0,
-      "sl": 50166.61,
-      "tp1": 50265.39,
-      "tp2": 50314.79,
-      "decimals": 2,
-      "opened_at": "2026-12-23 03:15:00-05:00",
-      "tp1_hit": false,
-      "closed": false
     }
   ],
   "_closed_trades": [
@@ -1585,6 +1564,28 @@
         "Bougie 7amra (Bearish confirmation) \u2705"
       ],
       "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (52.4) \u2705 | Bougie 7amra (Bearish confirmation) \u2705"
+    },
+    {
+      "id": "YM=F|BUY|2026-12-23 03:15:00-05:00",
+      "date": "2026-12-23",
+      "hour": 4,
+      "pair": "US30",
+      "direction": "BUY",
+      "score": 80,
+      "result": "TP2",
+      "riskUsd": 10,
+      "pnl": 20,
+      "entry": 50216.0,
+      "sl": 50166.61,
+      "tp1": 50265.39,
+      "tp2": 50314.79,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (60.1) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (60.1) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-22 21:00:00-05:00",
