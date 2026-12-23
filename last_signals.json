@@ -25,27 +25,6 @@
       "closed": false
     },
     {
-      "id": "USDJPY=X|SELL|2026-12-23 03:15:00+00:00",
-      "sym": "USDJPY=X",
-      "name": "USD/JPY",
-      "direction": "SELL",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 < MA50 \u2705",
-        "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (47.3) \u2705",
-        "Bougie 7amra (Bearish confirmation) \u2705"
-      ],
-      "entry": 161.616,
-      "sl": 161.713,
-      "tp1": 161.519,
-      "tp2": 161.423,
-      "decimals": 3,
-      "opened_at": "2026-12-23 03:15:00+00:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
       "id": "USDCHF=X|BUY|2026-12-23 04:15:00+00:00",
       "sym": "USDCHF=X",
       "name": "USD/CHF",
@@ -64,7 +43,7 @@
       "tp2": 0.86682,
       "decimals": 5,
       "opened_at": "2026-12-23 04:15:00+00:00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "closed": false
     },
     {
@@ -1473,6 +1452,28 @@
         "Volume tale3 \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (60.0) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "USDJPY=X|SELL|2026-12-23 03:15:00+00:00",
+      "date": "2026-12-23",
+      "hour": 5,
+      "pair": "USD/JPY",
+      "direction": "SELL",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 161.616,
+      "sl": 161.713,
+      "tp1": 161.519,
+      "tp2": 161.423,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (47.3) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (47.3) \u2705 | Bougie 7amra (Bearish confirmation) \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-22 21:00:00-05:00",
