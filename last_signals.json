@@ -1,50 +1,8 @@
 {
   "_daily_date": "2026-12-23",
-  "_daily_count": 19,
+  "_daily_count": 20,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
-    {
-      "id": "GC=F|SELL|2026-12-23 09:45:00-05:00",
-      "sym": "GC=F",
-      "name": "XAU/USD",
-      "direction": "SELL",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 < MA50 \u2705",
-        "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (34.6) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 3596.4,
-      "sl": 3609.76,
-      "tp1": 3583.04,
-      "tp2": 3569.68,
-      "decimals": 2,
-      "opened_at": "2026-12-23 09:45:00-05:00",
-      "tp1_hit": true,
-      "closed": false
-    },
-    {
-      "id": "EURUSD=X|SELL|2026-12-23 16:00:00+00:00",
-      "sym": "EURUSD=X",
-      "name": "EUR/USD",
-      "direction": "SELL",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 < MA50 \u2705",
-        "Prix t7t MA20 w MA50 \u2705",
-        "RSI mzyan l SELL (33.3) \u2705",
-        "Bougie 7amra (Bearish confirmation) \u2705"
-      ],
-      "entry": 1.06712,
-      "sl": 1.06778,
-      "tp1": 1.06646,
-      "tp2": 1.0658,
-      "decimals": 5,
-      "opened_at": "2026-12-23 16:00:00+00:00",
-      "tp1_hit": false,
-      "closed": false
-    },
     {
       "id": "USDJPY=X|BUY|2026-12-23 16:00:00+00:00",
       "sym": "USDJPY=X",
@@ -63,6 +21,27 @@
       "tp2": 162.107,
       "decimals": 3,
       "opened_at": "2026-12-23 16:00:00+00:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "GBPUSD=X|SELL|2026-12-23 17:00:00+00:00",
+      "sym": "GBPUSD=X",
+      "name": "GBP/USD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (34.3) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
+      ],
+      "entry": 1.27437,
+      "sl": 1.27532,
+      "tp1": 1.27343,
+      "tp2": 1.27249,
+      "decimals": 5,
+      "opened_at": "2026-12-23 17:00:00+00:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -1738,6 +1717,50 @@
         "Volume tale3 \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (67.0) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "GC=F|SELL|2026-12-23 09:45:00-05:00",
+      "date": "2026-12-23",
+      "hour": 12,
+      "pair": "XAU/USD",
+      "direction": "SELL",
+      "score": 80,
+      "result": "TP1",
+      "riskUsd": 10,
+      "pnl": 10,
+      "entry": 3596.4,
+      "sl": 3609.76,
+      "tp1": 3583.04,
+      "tp2": 3569.68,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (34.6) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (34.6) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "EURUSD=X|SELL|2026-12-23 16:00:00+00:00",
+      "date": "2026-12-23",
+      "hour": 16,
+      "pair": "EUR/USD",
+      "direction": "SELL",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 1.06712,
+      "sl": 1.06778,
+      "tp1": 1.06646,
+      "tp2": 1.0658,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (33.3) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
+      ],
+      "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (33.3) \u2705 | Bougie 7amra (Bearish confirmation) \u2705"
     }
   ],
   "GC=F": "SELL|2026-12-23 09:45:00-05:00",
@@ -1746,9 +1769,9 @@
   "NQ=F": "BUY|2026-12-23 09:45:00-05:00",
   "ES=F": "BUY|2026-12-21 12:30:00-05:00",
   "EURUSD=X": "SELL|2026-12-23 16:00:00+00:00",
-  "GBPUSD=X": "SELL|2026-12-23 11:00:00+00:00",
+  "GBPUSD=X": "SELL|2026-12-23 17:00:00+00:00",
   "_last_open_ts": {
-    "GBPUSD=X": "2026-12-23 11:00:00+00:00",
+    "GBPUSD=X": "2026-12-23 17:00:00+00:00",
     "USDJPY=X": "2026-12-23 16:00:00+00:00",
     "AUDUSD=X": "2026-12-23 07:30:00+00:00",
     "USDCAD=X": "2026-12-21 20:45:00+00:00",
