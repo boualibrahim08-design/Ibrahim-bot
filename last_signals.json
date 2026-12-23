@@ -1,6 +1,6 @@
 {
-  "_daily_date": "2026-12-22",
-  "_daily_count": 26,
+  "_daily_date": "2026-12-23",
+  "_daily_count": 2,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -46,45 +46,46 @@
       "closed": false
     },
     {
-      "id": "EURUSD=X|BUY|2026-12-22 17:45:00+00:00",
+      "id": "EURUSD=X|SELL|2026-12-23 01:15:00+00:00",
       "sym": "EURUSD=X",
       "name": "EUR/USD",
-      "direction": "BUY",
+      "direction": "SELL",
       "score": 80,
       "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (52.9) \u2705",
-        "Bougie khadra (Bullish confirmation) \u2705"
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (40.0) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
       ],
-      "entry": 1.07055,
-      "sl": 1.06979,
-      "tp1": 1.07131,
-      "tp2": 1.07207,
+      "entry": 1.06998,
+      "sl": 1.07043,
+      "tp1": 1.06952,
+      "tp2": 1.06907,
       "decimals": 5,
-      "opened_at": "2026-12-22 17:45:00+00:00",
+      "opened_at": "2026-12-23 01:15:00+00:00",
       "tp1_hit": false,
       "closed": false
     },
     {
-      "id": "GBPUSD=X|BUY|2026-12-22 19:30:00+00:00",
+      "id": "GBPUSD=X|SELL|2026-12-23 01:15:00+00:00",
       "sym": "GBPUSD=X",
       "name": "GBP/USD",
-      "direction": "BUY",
-      "score": 80,
+      "direction": "SELL",
+      "score": 100,
       "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (55.3) \u2705",
-        "Bougie khadra (Bullish confirmation) \u2705"
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (32.1) \u2705",
+        "Kser Low (Breakdown) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
       ],
-      "entry": 1.27934,
-      "sl": 1.27861,
-      "tp1": 1.28008,
-      "tp2": 1.28082,
+      "entry": 1.2784,
+      "sl": 1.27904,
+      "tp1": 1.27775,
+      "tp2": 1.2771,
       "decimals": 5,
-      "opened_at": "2026-12-22 19:30:00+00:00",
-      "tp1_hit": true,
+      "opened_at": "2026-12-23 01:15:00+00:00",
+      "tp1_hit": false,
       "closed": false
     }
   ],
@@ -1317,6 +1318,50 @@
         "Bougie khadra (Bullish confirmation) \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (52.7) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
+    },
+    {
+      "id": "EURUSD=X|BUY|2026-12-22 17:45:00+00:00",
+      "date": "2026-12-23",
+      "hour": 1,
+      "pair": "EUR/USD",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 1.07055,
+      "sl": 1.06979,
+      "tp1": 1.07131,
+      "tp2": 1.07207,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (52.9) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (52.9) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
+    },
+    {
+      "id": "GBPUSD=X|BUY|2026-12-22 19:30:00+00:00",
+      "date": "2026-12-23",
+      "hour": 1,
+      "pair": "GBP/USD",
+      "direction": "BUY",
+      "score": 80,
+      "result": "TP1",
+      "riskUsd": 10,
+      "pnl": 10,
+      "entry": 1.27934,
+      "sl": 1.27861,
+      "tp1": 1.28008,
+      "tp2": 1.28082,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (55.3) \u2705",
+        "Bougie khadra (Bullish confirmation) \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (55.3) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-22 09:45:00-05:00",
@@ -1324,16 +1369,16 @@
   "YM=F": "SELL|2026-12-22 10:45:00-05:00",
   "NQ=F": "SELL|2026-12-22 09:45:00-05:00",
   "ES=F": "BUY|2026-12-21 12:30:00-05:00",
-  "EURUSD=X": "BUY|2026-12-22 17:45:00+00:00",
-  "GBPUSD=X": "BUY|2026-12-22 19:30:00+00:00",
+  "EURUSD=X": "SELL|2026-12-23 01:15:00+00:00",
+  "GBPUSD=X": "SELL|2026-12-23 01:15:00+00:00",
   "_last_open_ts": {
-    "GBPUSD=X": "2026-12-22 19:30:00+00:00",
+    "GBPUSD=X": "2026-12-23 01:15:00+00:00",
     "USDJPY=X": "2026-12-22 17:00:00+00:00",
     "AUDUSD=X": "2026-12-22 19:30:00+00:00",
     "USDCAD=X": "2026-12-21 20:45:00+00:00",
     "USDCHF=X": "2026-12-22 11:45:00+00:00",
     "SI=F": "2026-12-22 05:00:00-05:00",
-    "EURUSD=X": "2026-12-22 17:45:00+00:00",
+    "EURUSD=X": "2026-12-23 01:15:00+00:00",
     "GC=F": "2026-12-22 09:45:00-05:00",
     "NQ=F": "2026-12-22 09:45:00-05:00",
     "YM=F": "2026-12-22 10:45:00-05:00"
