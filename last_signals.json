@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-23",
-  "_daily_count": 4,
+  "_daily_count": 5,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -63,7 +63,7 @@
       "tp2": 1.06907,
       "decimals": 5,
       "opened_at": "2026-12-23 01:15:00+00:00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "closed": false
     },
     {
@@ -85,7 +85,7 @@
       "tp2": 1.2771,
       "decimals": 5,
       "opened_at": "2026-12-23 01:15:00+00:00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "closed": false
     },
     {
@@ -110,23 +110,23 @@
       "closed": false
     },
     {
-      "id": "SI=F|BUY|2026-12-22 21:00:00-05:00",
-      "sym": "SI=F",
-      "name": "XAG/USD",
-      "direction": "BUY",
+      "id": "USDJPY=X|SELL|2026-12-23 03:15:00+00:00",
+      "sym": "USDJPY=X",
+      "name": "USD/JPY",
+      "direction": "SELL",
       "score": 80,
       "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (59.0) \u2705",
-        "Volume tale3 \u2705"
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (47.3) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
       ],
-      "entry": 41.825,
-      "sl": 41.612,
-      "tp1": 42.038,
-      "tp2": 42.25,
+      "entry": 161.616,
+      "sl": 161.713,
+      "tp1": 161.519,
+      "tp2": 161.423,
       "decimals": 3,
-      "opened_at": "2026-12-22 21:00:00-05:00",
+      "opened_at": "2026-12-23 03:15:00+00:00",
       "tp1_hit": false,
       "closed": false
     }
@@ -1404,6 +1404,28 @@
         "Bougie khadra (Bullish confirmation) \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (55.3) \u2705 | Bougie khadra (Bullish confirmation) \u2705"
+    },
+    {
+      "id": "SI=F|BUY|2026-12-22 21:00:00-05:00",
+      "date": "2026-12-22",
+      "hour": 22,
+      "pair": "XAG/USD",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 41.825,
+      "sl": 41.612,
+      "tp1": 42.038,
+      "tp2": 42.25,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (59.0) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (59.0) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-22 21:00:00-05:00",
@@ -1415,7 +1437,7 @@
   "GBPUSD=X": "SELL|2026-12-23 01:15:00+00:00",
   "_last_open_ts": {
     "GBPUSD=X": "2026-12-23 01:15:00+00:00",
-    "USDJPY=X": "2026-12-22 17:00:00+00:00",
+    "USDJPY=X": "2026-12-23 03:15:00+00:00",
     "AUDUSD=X": "2026-12-22 19:30:00+00:00",
     "USDCAD=X": "2026-12-21 20:45:00+00:00",
     "USDCHF=X": "2026-12-22 11:45:00+00:00",
@@ -1425,7 +1447,7 @@
     "NQ=F": "2026-12-22 09:45:00-05:00",
     "YM=F": "2026-12-22 10:45:00-05:00"
   },
-  "USDJPY=X": "BUY|2026-12-22 17:00:00+00:00",
+  "USDJPY=X": "SELL|2026-12-23 03:15:00+00:00",
   "AUDUSD=X": "BUY|2026-12-22 19:30:00+00:00",
   "USDCAD=X": "SELL|2026-12-21 20:45:00+00:00",
   "USDCHF=X": "SELL|2026-12-22 11:45:00+00:00"
