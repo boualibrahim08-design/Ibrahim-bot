@@ -11,11 +11,25 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 CHAT_ID = os.getenv("CHAT_ID")
 REPORT_HOUR = int(os.getenv("REPORT_HOUR", "23"))
 STATE_FILE = os.getenv("STATE_FILE", "last_signals.json")
+
+# --- Strategy & Risk Settings (all overridable via env vars) ---
 MIN_SCORE = int(os.getenv("MIN_SCORE", "80"))
+REQUIRE_BREAKOUT = os.getenv("REQUIRE_BREAKOUT", "1") == "1"
 MAX_DAILY_SIGNALS = int(os.getenv("MAX_DAILY_SIGNALS", "0"))  # 0 = bla limite
-NTFY_TOPIC = os.getenv("NTFY_TOPIC", "Brahim-24h-signal")
+MAX_OPEN_TRADES = int(os.getenv("MAX_OPEN_TRADES", "2"))
+DAILY_LOSS_LIMIT_USD = float(os.getenv("DAILY_LOSS_LIMIT_USD", "-30"))  # Stop day at -3% (-$30)
 COOLDOWN_MINUTES = int(os.getenv("COOLDOWN_MINUTES", "120"))
+SESSION_FILTER_ENABLED = os.getenv("SESSION_FILTER_ENABLED", "1") == "1"
+# Block low-liquidity / rollover hours (UTC): 21:00 -> 01:59
+BLOCKED_HOURS_UTC = {
+    int(h.strip())
+    for h in os.getenv("BLOCKED_HOURS_UTC", "21,22,23,0,1").split(",")
+    if h.strip().isdigit()
+}
+NTFY_TOPIC = os.getenv("NTFY_TOPIC", "Brahim-24h-signal")
+
 US_INDICES = {"US30", "US500", "NAS100"}
+METALS = {"XAU/USD", "XAG/USD"}
 
 # (symbol, display_name, price_decimals)
 PAIRS = [
@@ -33,6 +47,37 @@ PAIRS = [
     ("YM=F", "US30", 2),
     ("ES=F", "US500", 2),
 ]
+
+
+def _usd_exposure(name, direction):
+    """Return 'LONG_USD', 'SHORT_USD', or None for USD correlation guard."""
+    if not name or not direction:
+        return None
+    if name in {"EUR/USD", "GBP/USD", "AUD/USD"}:
+        return "SHORT_USD" if direction == "BUY" else "LONG_USD"
+    if name in {"USD/JPY", "USD/CHF"}:
+        return "LONG_USD" if direction == "BUY" else "SHORT_USD"
+    return None
+
+
+def _is_blocked_session(candle_time_str):
+    if not SESSION_FILTER_ENABLED or not BLOCKED_HOURS_UTC:
+        return False
+    try:
+        dt = pd.to_datetime(candle_time_str, utc=True)
+        return int(dt.hour) in BLOCKED_HOURS_UTC
+    except Exception:
+        return False
+
+
+def _today_realized_pnl(state, candle_time_str):
+    """Sum realized P&L of closed trades for the UTC date of candle_time_str."""
+    try:
+        today_str = pd.to_datetime(candle_time_str, utc=True).strftime("%Y-%m-%d")
+    except Exception:
+        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    closed = state.get("_closed_trades", [])
+    return sum(float(t.get("pnl", 0.0)) for t in closed if str(t.get("date", ""))[:10] == today_str)
 
 
 def send_telegram(msg, parse_mode=None):
@@ -70,7 +115,6 @@ def send_telegram_photo(photo_bytes, caption):
         return False
 
 
-
 def send_ntfy(title, msg, priority="high", tags="chart_with_upwards_trend"):
     if not NTFY_TOPIC:
         return False
@@ -87,6 +131,7 @@ def send_ntfy(title, msg, priority="high", tags="chart_with_upwards_trend"):
     except requests.RequestException as exc:
         print(f"ntfy error: {exc}")
         return False
+
 
 def load_state():
     if not os.path.exists(STATE_FILE):
@@ -143,7 +188,7 @@ def get_atr(df, period=14):
 
 
 def evaluate_signal(closed_df, decimals=2):
-    """Evaluate closed candles for a BUY or SELL setup with consistent scoring."""
+    """Evaluate closed candles for a BUY or SELL setup with tighter filters."""
     if closed_df is None or len(closed_df) < 55:
         return None
 
@@ -170,12 +215,15 @@ def evaluate_signal(closed_df, decimals=2):
         vol_avg = float(vol_series.iloc[-21:-1].mean())
         has_volume = vol_avg > 0
 
-    # --- BUY conditions ---
+    buy_breakout = price > prev_high
+    sell_breakdown = price < prev_low
+
+    # --- BUY conditions (tighter RSI: 50..65) ---
     buy_checks = [
         (ma20 > ma50, "MA20 > MA50 ✅"),
         (price > ma20 and price > ma50, "Prix fo9 MA20 w MA50 ✅"),
-        (45 <= rsi <= 68, f"RSI mzyan l BUY ({round(rsi, 1)}) ✅"),
-        (price > prev_high, "Kser High (Breakout) ✅"),
+        (50 <= rsi <= 65, f"RSI mzyan l BUY ({round(rsi, 1)}) ✅"),
+        (buy_breakout, "Kser High (Breakout) ✅"),
     ]
     if has_volume:
         buy_checks.append((vol > vol_avg, "Volume tale3 ✅"))
@@ -183,12 +231,12 @@ def evaluate_signal(closed_df, decimals=2):
         open_p = float(closed_df["Open"].iloc[-1])
         buy_checks.append((price > open_p, "Bougie khadra (Bullish confirmation) ✅"))
 
-    # --- SELL conditions ---
+    # --- SELL conditions (tighter RSI: 35..50) ---
     sell_checks = [
         (ma20 < ma50, "MA20 < MA50 ✅"),
         (price < ma20 and price < ma50, "Prix t7t MA20 w MA50 ✅"),
-        (32 <= rsi <= 55, f"RSI mzyan l SELL ({round(rsi, 1)}) ✅"),
-        (price < prev_low, "Kser Low (Breakdown) ✅"),
+        (35 <= rsi <= 50, f"RSI mzyan l SELL ({round(rsi, 1)}) ✅"),
+        (sell_breakdown, "Kser Low (Breakdown) ✅"),
     ]
     if has_volume:
         sell_checks.append((vol > vol_avg, "Volume tale3 ✅"))
@@ -203,10 +251,14 @@ def evaluate_signal(closed_df, decimals=2):
 
     if buy_score >= sell_score:
         direction, score, reasons_ok = "BUY", buy_score, buy_ok
+        has_breakout = buy_breakout
     else:
         direction, score, reasons_ok = "SELL", sell_score, sell_ok
+        has_breakout = sell_breakdown
 
     if score < MIN_SCORE:
+        return None
+    if REQUIRE_BREAKOUT and not has_breakout:
         return None
 
     if direction == "BUY":
@@ -238,20 +290,18 @@ def evaluate_signal(closed_df, decimals=2):
 
 
 def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=2, simple=False):
-    # Compute MA20 / MA50 on full df BEFORE slicing so both lines show up even on 50-candle zoom
     full = df.copy()
     full["MA20"] = full["Close"].rolling(20).mean()
     full["MA50"] = full["Close"].rolling(50).mean()
     data = full.tail(50 if simple else 80).copy()
 
-    # MT5-style dark candlestick chart via QuickChart (Chart.js v3 + chartjs-chart-financial)
     candles = []
     ma20_pts = []
     ma50_pts = []
     labels = []
 
     base_ms = 1700000000000
-    step_ms = 15 * 60 * 1000  # 15m spacing removes weekend gaps (just like MT5)
+    step_ms = 15 * 60 * 1000
 
     for i, (idx, row) in enumerate(data.iterrows()):
         x_val = base_ms + i * step_ms
@@ -289,16 +339,8 @@ def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=
             "type": "candlestick",
             "label": name,
             "data": candles,
-            "color": {
-                "up": "#00c853",
-                "down": "#ff1744",
-                "unchanged": "#9ca3af",
-            },
-            "borderColor": {
-                "up": "#00c853",
-                "down": "#ff1744",
-                "unchanged": "#9ca3af",
-            },
+            "color": {"up": "#00c853", "down": "#ff1744", "unchanged": "#9ca3af"},
+            "borderColor": {"up": "#00c853", "down": "#ff1744", "unchanged": "#9ca3af"},
         },
         {
             "type": "line",
@@ -370,7 +412,6 @@ def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=
         return io.BytesIO(r.content)
     except requests.RequestException as exc:
         print(f"QuickChart MT5 candlestick error for {name}: {exc}")
-        # Fallback: dark MT5-style line chart so Telegram always gets an image
         fallback_config = {
             "type": "line",
             "data": {
@@ -428,17 +469,50 @@ def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=
             return None
 
 
-def _can_open_trade(sym, name, state, candle_time_str):
-    open_trades = state.get("_open_trades", [])
-    # Rule 1: Never stack two open trades on the same pair
-    if any(t.get("sym") == sym and not t.get("closed") for t in open_trades):
+def _can_open_trade(sym, name, state, candle_time_str, direction=None):
+    # Rule 0: Block low-liquidity / rollover session hours
+    if _is_blocked_session(candle_time_str):
+        print(f"{name}: session blocked (rollover/low liquidity) — skip.")
+        return False
+
+    # Rule 1: Daily loss limit (-$30 / -3%)
+    if DAILY_LOSS_LIMIT_USD < 0:
+        today_pnl = _today_realized_pnl(state, candle_time_str)
+        if today_pnl <= DAILY_LOSS_LIMIT_USD:
+            print(f"{name}: daily loss limit hit (${today_pnl:.2f} <= ${DAILY_LOSS_LIMIT_USD:.2f}) — skip.")
+            return False
+
+    open_trades = [t for t in state.get("_open_trades", []) if not t.get("closed")]
+
+    # Rule 2: Global max open trades cap
+    if MAX_OPEN_TRADES > 0 and len(open_trades) >= MAX_OPEN_TRADES:
+        print(f"{name}: max open trades ({len(open_trades)}/{MAX_OPEN_TRADES}) — skip.")
+        return False
+
+    # Rule 3: Never stack two open trades on the same pair
+    if any(t.get("sym") == sym for t in open_trades):
         print(f"{name}: deja 3ndna saf9a maftou7a — skip.")
         return False
-    # Rule 2: Max 1 open trade across correlated US indices (US30 / US500 / NAS100)
-    if name in US_INDICES and any(t.get("name") in US_INDICES and not t.get("closed") for t in open_trades):
+
+    # Rule 4: Max 1 open trade across correlated US indices (US30 / US500 / NAS100)
+    if name in US_INDICES and any(t.get("name") in US_INDICES for t in open_trades):
         print(f"{name}: deja 3ndna saf9a maftou7a f US Indices — skip.")
         return False
-    # Rule 3: Cooldown per pair so we don't spam entries every 15m
+
+    # Rule 5: Max 1 open trade across correlated metals (XAU/USD / XAG/USD)
+    if name in METALS and any(t.get("name") in METALS for t in open_trades):
+        print(f"{name}: deja 3ndna saf9a maftou7a f Metals — skip.")
+        return False
+
+    # Rule 6: USD correlation guard — don't double-expose to same USD direction
+    new_usd = _usd_exposure(name, direction)
+    if new_usd:
+        for t in open_trades:
+            if _usd_exposure(t.get("name"), t.get("direction")) == new_usd:
+                print(f"{name}: USD correlation ({new_usd}) m3a {t.get('name')} — skip.")
+                return False
+
+    # Rule 7: Cooldown per pair
     last_ts_str = state.get("_last_open_ts", {}).get(sym)
     if last_ts_str and COOLDOWN_MINUTES > 0:
         try:
@@ -450,6 +524,7 @@ def _can_open_trade(sym, name, state, candle_time_str):
                 return False
         except Exception:
             pass
+
     return True
 
 
@@ -474,7 +549,7 @@ def check_pair(sym, name, decimals, state):
     if state.get(sym) == signal_key:
         print(f"{name}: signal {signal_key} deja tsift.")
         return None
-    if not _can_open_trade(sym, name, state, sig["candle_time"]):
+    if not _can_open_trade(sym, name, state, sig["candle_time"], direction=sig["direction"]):
         return None
 
     arrow = "🟢 BUY" if sig["direction"] == "BUY" else "🔴 SELL"
@@ -659,7 +734,8 @@ def _record_closed_trade(state, trade, result, hit_idx):
     closed = state.setdefault("_closed_trades", [])
     if any(t.get("id") == trade.get("id") for t in closed):
         return
-    pnl = 20 if result == "TP2" else 10 if result == "TP1" else -10
+    # TP1 = partial 50% closed at +1R (+$5) and rest stopped at Break-Even ($0) -> +$5
+    pnl = 20 if result == "TP2" else 5 if result == "TP1" else -10
     date_str = hit_idx.strftime("%Y-%m-%d") if hasattr(hit_idx, "strftime") else str(hit_idx)[:10]
     hour_val = int(hit_idx.hour) if hasattr(hit_idx, "hour") else 0
     closed.append({
@@ -721,7 +797,7 @@ def check_open_trades(state):
         sl = float(trade["sl"])
         tp1 = float(trade["tp1"])
         tp2 = float(trade["tp2"])
-        entry = trade["entry"]
+        entry = float(trade["entry"])
         name = trade["name"]
         arrow = "🟢 BUY" if direction == "BUY" else "🔴 SELL"
 
@@ -741,20 +817,37 @@ def check_open_trades(state):
                 hit_tp1 = low <= tp1
 
             if hit_sl:
-                send_telegram(
-                    f"⛔ <b>SL DREB — {name} ({arrow})</b>\n\n"
-                    f"• Entry: <code>{entry}</code>\n"
-                    f"• SL: <code>{sl}</code>\n"
-                    f"• Wa9t: {hit_time}",
-                    parse_mode="HTML",
-                )
-                send_ntfy(
-                    f"SL DREB - {name} ({direction})",
-                    f"Entry: {entry} | SL: {sl} | Wa9t: {hit_time}",
-                    priority="high",
-                    tags="octagonal_sign",
-                )
-                _record_closed_trade(state, trade, "TP1" if trade.get("tp1_hit") else "SL", idx)
+                is_be = bool(trade.get("tp1_hit"))
+                if is_be:
+                    send_telegram(
+                        f"🟡 <b>BREAK-EVEN — {name} ({arrow})</b>\n\n"
+                        f"• Entry / SL (BE): <code>{entry}</code>\n"
+                        f"• Wa9t: {hit_time}\n"
+                        f"✅ TP1 deja t-darb, b9at saf9a f Break-Even (+$5).",
+                        parse_mode="HTML",
+                    )
+                    send_ntfy(
+                        f"BREAK-EVEN - {name} ({direction})",
+                        f"Entry/BE: {entry} | Wa9t: {hit_time}",
+                        priority="default",
+                        tags="shield",
+                    )
+                    _record_closed_trade(state, trade, "TP1", idx)
+                else:
+                    send_telegram(
+                        f"⛔ <b>SL DREB — {name} ({arrow})</b>\n\n"
+                        f"• Entry: <code>{entry}</code>\n"
+                        f"• SL: <code>{sl}</code>\n"
+                        f"• Wa9t: {hit_time}",
+                        parse_mode="HTML",
+                    )
+                    send_ntfy(
+                        f"SL DREB - {name} ({direction})",
+                        f"Entry: {entry} | SL: {sl} | Wa9t: {hit_time}",
+                        priority="high",
+                        tags="octagonal_sign",
+                    )
+                    _record_closed_trade(state, trade, "SL", idx)
                 closed_now = True
                 changed = True
                 break
@@ -785,7 +878,7 @@ def check_open_trades(state):
                     f"• Entry: <code>{entry}</code>\n"
                     f"• TP1 (1:1): <code>{tp1}</code>\n"
                     f"• Wa9t: {hit_time}\n\n"
-                    f"💡 T9der tsadd nos l'lot o dir SL f Break-Even ({entry}).",
+                    f"💡 T9der tsadd nos l'lot — SL t-7arrek automatiquement l Break-Even ({entry}).",
                     parse_mode="HTML",
                 )
                 send_ntfy(
@@ -795,6 +888,9 @@ def check_open_trades(state):
                     tags="dart",
                 )
                 trade["tp1_hit"] = True
+                # Actually move SL to Break-Even (Entry)
+                trade["sl"] = entry
+                sl = entry
                 changed = True
 
         if not closed_now:
