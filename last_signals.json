@@ -4,27 +4,6 @@
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
-      "id": "ES=F|BUY|2026-12-23 12:45:00-05:00",
-      "sym": "ES=F",
-      "name": "US500",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (64.8) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 7411.75,
-      "sl": 7391.5,
-      "tp1": 7432.0,
-      "tp2": 7452.25,
-      "decimals": 2,
-      "opened_at": "2026-12-23 12:45:00-05:00",
-      "tp1_hit": true,
-      "closed": false
-    },
-    {
       "id": "AUDUSD=X|BUY|2026-12-23 20:15:00+00:00",
       "sym": "AUDUSD=X",
       "name": "AUD/USD",
@@ -37,12 +16,12 @@
         "Bougie khadra (Bullish confirmation) \u2705"
       ],
       "entry": 0.65062,
-      "sl": 0.65038,
+      "sl": 0.65062,
       "tp1": 0.65085,
       "tp2": 0.65109,
       "decimals": 5,
       "opened_at": "2026-12-23 20:15:00+00:00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "closed": false
     },
     {
@@ -58,12 +37,12 @@
         "Bougie 7amra (Bearish confirmation) \u2705"
       ],
       "entry": 0.86548,
-      "sl": 0.86592,
+      "sl": 0.86548,
       "tp1": 0.86504,
       "tp2": 0.8646,
       "decimals": 5,
       "opened_at": "2026-12-23 20:15:00+00:00",
-      "tp1_hit": false,
+      "tp1_hit": true,
       "closed": false
     }
   ],
@@ -1826,6 +1805,28 @@
         "Bougie 7amra (Bearish confirmation) \u2705"
       ],
       "notes": "MA20 < MA50 \u2705 | Prix t7t MA20 w MA50 \u2705 | RSI mzyan l SELL (34.3) \u2705 | Bougie 7amra (Bearish confirmation) \u2705"
+    },
+    {
+      "id": "ES=F|BUY|2026-12-23 12:45:00-05:00",
+      "date": "2026-12-23",
+      "hour": 16,
+      "pair": "US500",
+      "direction": "BUY",
+      "score": 80,
+      "result": "TP2",
+      "riskUsd": 10,
+      "pnl": 20,
+      "entry": 7411.75,
+      "sl": 7391.5,
+      "tp1": 7432.0,
+      "tp2": 7452.25,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (64.8) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (64.8) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "SELL|2026-12-23 09:45:00-05:00",
