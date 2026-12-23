@@ -12,13 +12,15 @@ CHAT_ID = os.getenv("CHAT_ID")
 REPORT_HOUR = int(os.getenv("REPORT_HOUR", "23"))
 STATE_FILE = os.getenv("STATE_FILE", "last_signals.json")
 
-# --- Strategy & Risk Settings (all overridable via env vars) ---
-MIN_SCORE = int(os.getenv("MIN_SCORE", "80"))
+# --- Strategy & Risk Settings (V3: H1 + Score 100) ---
+TIMEFRAME = os.getenv("TIMEFRAME", "1h")  # "1h" (H1) or "15m" (M15)
+DATA_PERIOD = os.getenv("DATA_PERIOD", "60d" if TIMEFRAME == "1h" else "5d")
+MIN_SCORE = int(os.getenv("MIN_SCORE", "100"))
 REQUIRE_BREAKOUT = os.getenv("REQUIRE_BREAKOUT", "1") == "1"
 MAX_DAILY_SIGNALS = int(os.getenv("MAX_DAILY_SIGNALS", "0"))  # 0 = bla limite
 MAX_OPEN_TRADES = int(os.getenv("MAX_OPEN_TRADES", "2"))
 DAILY_LOSS_LIMIT_USD = float(os.getenv("DAILY_LOSS_LIMIT_USD", "-30"))  # Stop day at -3% (-$30)
-COOLDOWN_MINUTES = int(os.getenv("COOLDOWN_MINUTES", "120"))
+COOLDOWN_MINUTES = int(os.getenv("COOLDOWN_MINUTES", "240" if TIMEFRAME == "1h" else "120"))
 SESSION_FILTER_ENABLED = os.getenv("SESSION_FILTER_ENABLED", "1") == "1"
 # Block low-liquidity / rollover hours (UTC): 21:00 -> 01:59
 BLOCKED_HOURS_UTC = {
@@ -47,6 +49,10 @@ PAIRS = [
     ("YM=F", "US30", 2),
     ("ES=F", "US500", 2),
 ]
+
+
+def _tf_label():
+    return "H1" if TIMEFRAME == "1h" else TIMEFRAME.upper()
 
 
 def _usd_exposure(name, direction):
@@ -301,7 +307,8 @@ def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=
     labels = []
 
     base_ms = 1700000000000
-    step_ms = 15 * 60 * 1000
+    step_ms = (60 if TIMEFRAME == "1h" else 15) * 60 * 1000
+    tf_lbl = _tf_label()
 
     for i, (idx, row) in enumerate(data.iterrows()):
         x_val = base_ms + i * step_ms
@@ -373,7 +380,7 @@ def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=
             "plugins": {
                 "title": {
                     "display": True,
-                    "text": f"{name} M15 [{direction}]  |  Entry: {entry}  SL: {sl}  TP1: {tp1}  TP2: {tp2}",
+                    "text": f"{name} {tf_lbl} [{direction}]  |  Entry: {entry}  SL: {sl}  TP1: {tp1}  TP2: {tp2}",
                     "color": "#e5e7eb",
                     "font": {"size": 14, "weight": "bold"},
                 },
@@ -448,7 +455,7 @@ def make_chart_no_matplotlib(df, name, direction, entry, sl, tp1, tp2, decimals=
                 ],
             },
             "options": {
-                "title": {"display": True, "text": f"{name} M15 [{direction}] - Entry {entry} | SL {sl} | TP1 {tp1} | TP2 {tp2}", "fontColor": "#e5e7eb"},
+                "title": {"display": True, "text": f"{name} {tf_lbl} [{direction}] - Entry {entry} | SL {sl} | TP1 {tp1} | TP2 {tp2}", "fontColor": "#e5e7eb"},
                 "legend": {"labels": {"fontColor": "#cbd5e1"}},
                 "scales": {
                     "yAxes": [{"position": "right", "gridLines": {"color": "#1f2937"}, "ticks": {"beginAtZero": False, "fontColor": "#cbd5e1"}}],
@@ -530,7 +537,7 @@ def _can_open_trade(sym, name, state, candle_time_str, direction=None):
 
 def check_pair(sym, name, decimals, state):
     try:
-        raw_df = yf.download(sym, period="5d", interval="15m", progress=False)
+        raw_df = yf.download(sym, period=DATA_PERIOD, interval=TIMEFRAME, progress=False)
     except Exception as exc:
         print(f"yfinance error for {name}: {exc}")
         return None
@@ -556,7 +563,7 @@ def check_pair(sym, name, decimals, state):
     now_str = datetime.now().strftime("%H:%M")
     vol_note = "" if sig["has_volume"] else "\nℹ️ Forex: confirmation b bougie (5 chorot)"
     msg = (
-        f"✅ SAF9A DKHLET - {name} ({arrow}) - {now_str}\n\n"
+        f"✅ SAF9A DKHLET - {name} [{_tf_label()}] ({arrow}) - {now_str}\n\n"
         f"🔥 Score: {sig['score']}/100\n"
         f"👉 DKHOL DABA men: {sig['entry']}\n"
         f"⛔ SL: {sig['sl']}\n"
@@ -612,7 +619,7 @@ def _build_chart_caption(item):
     arrow = "🟢 BUY" if item["direction"] == "BUY" else "🔴 SELL"
     vol_note = "" if item["has_volume"] else "\nℹ️ Volume ma kaynch f Yahoo l had pair"
     return (
-        f"📊 {item['name']} ({arrow}) — {item['time_short']}\n"
+        f"📊 {item['name']} [{_tf_label()}] ({arrow}) — {item['time_short']}\n"
         f"🔥 Score: {item['score']}/100\n"
         f"👉 Entry: {item['entry']} | ⛔ SL: {item['sl']}\n"
         f"🎯 TP1 (1:1): {item['tp1']} | TP2 (1:2): {item['tp2']}\n\n"
@@ -637,9 +644,11 @@ def daily_report(state):
     no_signal = []
     charts = []
 
+    lookback_bars = 24 if TIMEFRAME == "1h" else 96
+
     for sym, name, decimals in PAIRS:
         try:
-            raw_df = yf.download(sym, period="5d", interval="15m", progress=False)
+            raw_df = yf.download(sym, period=DATA_PERIOD, interval=TIMEFRAME, progress=False)
         except Exception as exc:
             print(f"yfinance error (report) for {name}: {exc}")
             no_signal.append(name)
@@ -651,7 +660,7 @@ def daily_report(state):
             continue
 
         closed_df = df.iloc[:-1].copy()
-        start_idx = max(55, len(closed_df) - 96)
+        start_idx = max(55, len(closed_df) - lookback_bars)
         found = None
         found_idx = None
         for i in range(len(closed_df), start_idx, -1):
@@ -707,7 +716,7 @@ def daily_report(state):
 
     if total == 0:
         text = (
-            f"📊 <b>RAPPORT DYAL LYOUMA</b>\n"
+            f"📊 <b>RAPPORT DYAL LYOUMA [{_tf_label()}]</b>\n"
             f"📅 {date_str}\n\n"
             f"⛔ Ma bant 7ta saf9a 9wiya ({MIN_SCORE}+) lyouma.\n"
             f"L bot b9a 7adi l sou9, walakin l chorot ma tjm3och.\n\n"
@@ -716,7 +725,7 @@ def daily_report(state):
         return text, []
 
     sections = [
-        f"📊 <b>RAPPORT DYAL LYOUMA</b>\n📅 {date_str}",
+        f"📊 <b>RAPPORT DYAL LYOUMA [{_tf_label()}]</b>\n📅 {date_str}",
         f"📌 <b>L'kholasa:</b> {total}/{len(PAIRS)} pairs (🟢 {len(buys)} BUY | 🔴 {len(sells)} SELL)",
     ]
     if buys:
@@ -744,7 +753,7 @@ def _record_closed_trade(state, trade, result, hit_idx):
         "hour": hour_val,
         "pair": trade.get("name"),
         "direction": trade.get("direction"),
-        "score": trade.get("score", 80),
+        "score": trade.get("score", MIN_SCORE),
         "result": result,
         "riskUsd": 10,
         "pnl": pnl,
@@ -776,7 +785,7 @@ def check_open_trades(state):
         sym = trade["sym"]
         if sym not in df_cache:
             try:
-                raw_df = yf.download(sym, period="5d", interval="15m", progress=False)
+                raw_df = yf.download(sym, period=DATA_PERIOD, interval=TIMEFRAME, progress=False)
                 df_cache[sym] = normalize_df(raw_df)
             except Exception as exc:
                 print(f"yfinance error (tracking) for {trade['name']}: {exc}")
@@ -888,7 +897,6 @@ def check_open_trades(state):
                     tags="dart",
                 )
                 trade["tp1_hit"] = True
-                # Actually move SL to Break-Even (Entry)
                 trade["sl"] = entry
                 sl = entry
                 changed = True
@@ -902,7 +910,7 @@ def check_open_trades(state):
 
 
 if __name__ == "__main__":
-    print(f"Start check @ {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
+    print(f"Start check [{_tf_label()} | Score>={MIN_SCORE}] @ {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
     state = load_state()
     if check_open_trades(state):
         save_state(state)
