@@ -1,6 +1,6 @@
 {
   "_daily_date": "2026-12-23",
-  "_daily_count": 12,
+  "_daily_count": 15,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
   "_open_trades": [
     {
@@ -22,6 +22,69 @@
       "decimals": 3,
       "opened_at": "2026-12-23 07:30:00+00:00",
       "tp1_hit": true,
+      "closed": false
+    },
+    {
+      "id": "GBPUSD=X|SELL|2026-12-23 11:00:00+00:00",
+      "sym": "GBPUSD=X",
+      "name": "GBP/USD",
+      "direction": "SELL",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 < MA50 \u2705",
+        "Prix t7t MA20 w MA50 \u2705",
+        "RSI mzyan l SELL (49.5) \u2705",
+        "Bougie 7amra (Bearish confirmation) \u2705"
+      ],
+      "entry": 1.2761,
+      "sl": 1.27727,
+      "tp1": 1.27492,
+      "tp2": 1.27374,
+      "decimals": 5,
+      "opened_at": "2026-12-23 11:00:00+00:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "GC=F|BUY|2026-12-23 06:00:00-05:00",
+      "sym": "GC=F",
+      "name": "XAU/USD",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (51.1) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "entry": 3623.2,
+      "sl": 3614.67,
+      "tp1": 3631.73,
+      "tp2": 3640.26,
+      "decimals": 2,
+      "opened_at": "2026-12-23 06:00:00-05:00",
+      "tp1_hit": false,
+      "closed": false
+    },
+    {
+      "id": "YM=F|BUY|2026-12-23 06:00:00-05:00",
+      "sym": "YM=F",
+      "name": "US30",
+      "direction": "BUY",
+      "score": 80,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (64.4) \u2705",
+        "Kser High (Breakout) \u2705"
+      ],
+      "entry": 50362.0,
+      "sl": 50306.93,
+      "tp1": 50417.07,
+      "tp2": 50472.14,
+      "decimals": 2,
+      "opened_at": "2026-12-23 06:00:00-05:00",
+      "tp1_hit": false,
       "closed": false
     }
   ],
@@ -1588,24 +1651,24 @@
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (60.1) \u2705 | Volume tale3 \u2705"
     }
   ],
-  "GC=F": "BUY|2026-12-22 21:00:00-05:00",
+  "GC=F": "BUY|2026-12-23 06:00:00-05:00",
   "SI=F": "SELL|2026-12-23 00:00:00-05:00",
-  "YM=F": "BUY|2026-12-23 03:15:00-05:00",
+  "YM=F": "BUY|2026-12-23 06:00:00-05:00",
   "NQ=F": "SELL|2026-12-22 09:45:00-05:00",
   "ES=F": "BUY|2026-12-21 12:30:00-05:00",
   "EURUSD=X": "SELL|2026-12-23 07:30:00+00:00",
-  "GBPUSD=X": "SELL|2026-12-23 07:30:00+00:00",
+  "GBPUSD=X": "SELL|2026-12-23 11:00:00+00:00",
   "_last_open_ts": {
-    "GBPUSD=X": "2026-12-23 07:30:00+00:00",
+    "GBPUSD=X": "2026-12-23 11:00:00+00:00",
     "USDJPY=X": "2026-12-23 07:30:00+00:00",
     "AUDUSD=X": "2026-12-23 07:30:00+00:00",
     "USDCAD=X": "2026-12-21 20:45:00+00:00",
     "USDCHF=X": "2026-12-23 04:15:00+00:00",
     "SI=F": "2026-12-23 00:00:00-05:00",
     "EURUSD=X": "2026-12-23 07:30:00+00:00",
-    "GC=F": "2026-12-22 21:00:00-05:00",
+    "GC=F": "2026-12-23 06:00:00-05:00",
     "NQ=F": "2026-12-22 09:45:00-05:00",
-    "YM=F": "2026-12-23 03:15:00-05:00"
+    "YM=F": "2026-12-23 06:00:00-05:00"
   },
   "USDJPY=X": "BUY|2026-12-23 07:30:00+00:00",
   "AUDUSD=X": "SELL|2026-12-23 07:30:00+00:00",
