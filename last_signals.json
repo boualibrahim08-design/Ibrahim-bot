@@ -46,27 +46,6 @@
       "closed": false
     },
     {
-      "id": "GC=F|BUY|2026-12-23 06:00:00-05:00",
-      "sym": "GC=F",
-      "name": "XAU/USD",
-      "direction": "BUY",
-      "score": 80,
-      "reasons_ok": [
-        "MA20 > MA50 \u2705",
-        "Prix fo9 MA20 w MA50 \u2705",
-        "RSI mzyan l BUY (51.1) \u2705",
-        "Volume tale3 \u2705"
-      ],
-      "entry": 3623.2,
-      "sl": 3614.67,
-      "tp1": 3631.73,
-      "tp2": 3640.26,
-      "decimals": 2,
-      "opened_at": "2026-12-23 06:00:00-05:00",
-      "tp1_hit": false,
-      "closed": false
-    },
-    {
       "id": "YM=F|BUY|2026-12-23 06:00:00-05:00",
       "sym": "YM=F",
       "name": "US30",
@@ -1649,6 +1628,28 @@
         "Volume tale3 \u2705"
       ],
       "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (60.1) \u2705 | Volume tale3 \u2705"
+    },
+    {
+      "id": "GC=F|BUY|2026-12-23 06:00:00-05:00",
+      "date": "2026-12-23",
+      "hour": 7,
+      "pair": "XAU/USD",
+      "direction": "BUY",
+      "score": 80,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 3623.2,
+      "sl": 3614.67,
+      "tp1": 3631.73,
+      "tp2": 3640.26,
+      "reasons_ok": [
+        "MA20 > MA50 \u2705",
+        "Prix fo9 MA20 w MA50 \u2705",
+        "RSI mzyan l BUY (51.1) \u2705",
+        "Volume tale3 \u2705"
+      ],
+      "notes": "MA20 > MA50 \u2705 | Prix fo9 MA20 w MA50 \u2705 | RSI mzyan l BUY (51.1) \u2705 | Volume tale3 \u2705"
     }
   ],
   "GC=F": "BUY|2026-12-23 06:00:00-05:00",
