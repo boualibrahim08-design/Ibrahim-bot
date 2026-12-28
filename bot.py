@@ -1,4 +1,4 @@
-"""Ibrahim Bot — 24/7 M15 Trading Signal Scanner, Chart Generator & Trade Tracker.
+"""Ibrahim Bot — 24/7 H1 Trading Signal Scanner, Chart Generator & Trade Tracker.
 
 Key improvements in this refactored edition:
 - Typed dataclass configuration (`BotConfig`) loaded cleanly from environment variables.
@@ -62,10 +62,13 @@ class BotConfig:
     chat_id: Optional[str]
     report_hour: int = 23
     state_file: str = "last_signals.json"
-    min_score: int = 80
+    min_score: int = 100
     max_daily_signals: int = 0  # 0 = unlimited
     ntfy_topic: str = "Brahim-24h-signal"
     cooldown_minutes: int = 120
+    max_open_trades: int = 2
+    timeframe: str = "1h"
+    fetch_period: str = "30d"
     blocked_hours_utc: frozenset[int] = frozenset({21, 22})
     http_timeout_sec: int = 20
     chart_timeout_sec: int = 25
@@ -80,10 +83,13 @@ def load_config() -> BotConfig:
         chat_id=os.getenv("CHAT_ID"),
         report_hour=int(os.getenv("REPORT_HOUR", "23")),
         state_file=os.getenv("STATE_FILE", "last_signals.json"),
-        min_score=int(os.getenv("MIN_SCORE", "80")),
+        min_score=int(os.getenv("MIN_SCORE", "100")),
         max_daily_signals=int(os.getenv("MAX_DAILY_SIGNALS", "0")),
         ntfy_topic=os.getenv("NTFY_TOPIC", "Brahim-24h-signal"),
         cooldown_minutes=int(os.getenv("COOLDOWN_MINUTES", "120")),
+        max_open_trades=int(os.getenv("MAX_OPEN_TRADES", "2")),
+        timeframe=os.getenv("TIMEFRAME", "1h"),
+        fetch_period=os.getenv("FETCH_PERIOD", "30d"),
         blocked_hours_utc=_parse_int_set(os.getenv("BLOCKED_HOURS_UTC", "21,22")),
     )
 
@@ -99,6 +105,9 @@ MIN_SCORE = CONFIG.min_score
 MAX_DAILY_SIGNALS = CONFIG.max_daily_signals
 NTFY_TOPIC = CONFIG.ntfy_topic
 COOLDOWN_MINUTES = CONFIG.cooldown_minutes
+MAX_OPEN_TRADES = CONFIG.max_open_trades
+TIMEFRAME = CONFIG.timeframe
+FETCH_PERIOD = CONFIG.fetch_period
 BLOCKED_HOURS_UTC = CONFIG.blocked_hours_utc
 US_INDICES = frozenset({"US30", "US500", "NAS100"})
 
@@ -290,14 +299,14 @@ def fetch_ohlcv(
     sym: str,
     name: str,
     cache: Optional[Dict[str, Optional[pd.DataFrame]]] = None,
-    period: str = "5d",
-    interval: str = "15m",
+    period: Optional[str] = None,
+    interval: Optional[str] = None,
 ) -> Optional[pd.DataFrame]:
     """Fetch normalized OHLCV data once per symbol per run using an optional dict cache."""
     if cache is not None and sym in cache:
         return cache[sym]
     try:
-        raw_df = yf.download(sym, period=period, interval=interval, progress=False)
+        raw_df = yf.download(sym, period=period or FETCH_PERIOD, interval=interval or TIMEFRAME, progress=False)
         norm = normalize_df(raw_df)
     except Exception as exc:
         logger.warning("yfinance error for %s (%s): %s", name, sym, exc)
@@ -444,6 +453,12 @@ def _can_open_trade(sym: str, name: str, state: Dict[str, Any], candle_time_str:
 
     open_trades = state.get("_open_trades", [])
 
+    # Rule 0.5: Global cap on concurrent open trades across all markets.
+    active_open = [t for t in open_trades if not t.get("closed")]
+    if MAX_OPEN_TRADES > 0 and len(active_open) >= MAX_OPEN_TRADES:
+        logger.info("%s: max open trades reached (%d/%d) — skip.", name, len(active_open), MAX_OPEN_TRADES)
+        return False
+
     # Rule 1: Never stack two open trades on the same pair.
     if any(t.get("sym") == sym and not t.get("closed") for t in open_trades):
         logger.info("%s: deja 3ndna saf9a maftou7a — skip.", name)
@@ -509,7 +524,7 @@ def make_chart_no_matplotlib(
     data = full.tail(50 if simple else 80).copy()
 
     base_ms = 1_700_000_000_000
-    step_ms = 15 * 60 * 1000  # Uniform 15m x-spacing removes weekend gaps like MT5.
+    step_ms = 60 * 60 * 1000 if TIMEFRAME == "1h" else 15 * 60 * 1000  # Remove weekend gaps like MT5.
     candles: List[Dict[str, Any]] = []
     ma20_pts: List[Dict[str, Any]] = []
     ma50_pts: List[Dict[str, Any]] = []
@@ -568,7 +583,7 @@ def make_chart_no_matplotlib(
             "plugins": {
                 "title": {
                     "display": True,
-                    "text": f"{name} M15 [{direction}]  |  Entry: {entry}  SL: {sl}  TP1: {tp1}  TP2: {tp2}",
+                    "text": f"{name} {TIMEFRAME.upper()} [{direction}]  |  Entry: {entry}  SL: {sl}  TP1: {tp1}  TP2: {tp2}",
                     "color": "#e5e7eb",
                     "font": {"size": 14, "weight": "bold"},
                 },
@@ -605,7 +620,7 @@ def make_chart_no_matplotlib(
             ],
         },
         "options": {
-            "title": {"display": True, "text": f"{name} M15 [{direction}] - Entry {entry} | SL {sl} | TP1 {tp1} | TP2 {tp2}", "fontColor": "#e5e7eb"},
+            "title": {"display": True, "text": f"{name} {TIMEFRAME.upper()} [{direction}] - Entry {entry} | SL {sl} | TP1 {tp1} | TP2 {tp2}", "fontColor": "#e5e7eb"},
             "legend": {"labels": {"fontColor": "#cbd5e1"}},
             "scales": {
                 "yAxes": [{"position": "right", "gridLines": {"color": "#1f2937"}, "ticks": {"beginAtZero": False, "fontColor": "#cbd5e1"}}],
@@ -630,7 +645,7 @@ def _build_signal_message(name: str, sig: Dict[str, Any]) -> str:
     now_str = datetime.now(timezone.utc).strftime("%H:%M")
     vol_note = "" if sig["has_volume"] else "\nℹ️ Forex: confirmation b bougie (5 chorot)"
     return (
-        f"✅ SAF9A DKHLET - {name} ({arrow}) - {now_str} UTC\n\n"
+        f"✅ SAF9A DKHLET - {name} [{TIMEFRAME.upper()}] ({arrow}) - {now_str} UTC\n\n"
         f"🔥 Score: {sig['score']}/100\n"
         f"👉 DKHOL DABA men: {sig['entry']}\n"
         f"⛔ SL: {sig['sl']}\n"
@@ -749,7 +764,8 @@ def daily_report(
             continue
 
         closed_df = df.iloc[:-1].copy()
-        start_idx = max(55, len(closed_df) - 96)
+        lookback = 24 if TIMEFRAME == "1h" else 96
+        start_idx = max(55, len(closed_df) - lookback)
         found = None
         found_idx = None
         for i in range(len(closed_df), start_idx, -1):
@@ -828,7 +844,8 @@ def _record_closed_trade(state: Dict[str, Any], trade: Dict[str, Any], result: s
     closed = state.setdefault("_closed_trades", [])
     if any(t.get("id") == trade.get("id") for t in closed):
         return
-    pnl = CONFIG.risk_usd * 2 if result == "TP2" else CONFIG.risk_usd if result == "TP1" else -CONFIG.risk_usd
+    # TP1 assumes realistic 0.5R partial close + BE (+$5 when 1R=$10).
+    pnl = CONFIG.risk_usd * 2 if result == "TP2" else CONFIG.risk_usd * 0.5 if result == "TP1" else -CONFIG.risk_usd
     date_str = hit_idx.strftime("%Y-%m-%d") if hasattr(hit_idx, "strftime") else str(hit_idx)[:10]
     hour_val = int(hit_idx.hour) if hasattr(hit_idx, "hour") else 0
     closed.append({
@@ -992,8 +1009,8 @@ def _register_open_trade(state: Dict[str, Any], res: Dict[str, Any]) -> None:
 
 def main() -> None:
     now_utc = datetime.now(timezone.utc)
-    logger.info("Start check @ %s UTC (pairs=%d, min_score=%d, cooldown=%dm, blocked_hours=%s)",
-                now_utc.strftime("%Y-%m-%d %H:%M"), len(PAIRS), MIN_SCORE, COOLDOWN_MINUTES, sorted(BLOCKED_HOURS_UTC))
+    logger.info("Start check @ %s UTC (tf=%s, pairs=%d, min_score=%d, max_open=%d, cooldown=%dm, blocked_hours=%s)",
+                now_utc.strftime("%Y-%m-%d %H:%M"), TIMEFRAME, len(PAIRS), MIN_SCORE, MAX_OPEN_TRADES, COOLDOWN_MINUTES, sorted(BLOCKED_HOURS_UTC))
 
     state = load_state()
     data_cache: Dict[str, Optional[pd.DataFrame]] = {}
