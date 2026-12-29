@@ -2,30 +2,7 @@
   "_daily_date": "2026-12-29",
   "_daily_count": 1,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
-  "_open_trades": [
-    {
-      "id": "EURUSD=X|SELL|2026-12-29 07:00:00+00:00",
-      "sym": "EURUSD=X",
-      "name": "EUR/USD",
-      "direction": "SELL",
-      "score": 100,
-      "reasons_ok": [
-        "MA20 < MA50 ✅",
-        "Prix t7t MA20 w MA50 ✅",
-        "RSI mzyan l SELL (44.4) ✅",
-        "Kser Low (Breakdown) ✅",
-        "Bougie 7amra (Bearish confirmation) ✅"
-      ],
-      "entry": 1.06655,
-      "sl": 1.06735,
-      "tp1": 1.06576,
-      "tp2": 1.06497,
-      "decimals": 5,
-      "opened_at": "2026-12-29 07:00:00+00:00",
-      "tp1_hit": false,
-      "closed": false
-    }
-  ],
+  "_open_trades": [],
   "_closed_trades": [
     {
       "id": "BTC-USD|BUY|2026-12-19 14:30:00+00:00",
@@ -1851,6 +1828,29 @@
         "Bougie 7amra (Bearish confirmation) ✅"
       ],
       "notes": "MA20 < MA50 ✅ | Prix t7t MA20 w MA50 ✅ | Kser Low (Breakdown) ✅ | Bougie 7amra (Bearish confirmation) ✅"
+    },
+    {
+      "id": "EURUSD=X|SELL|2026-12-29 07:00:00+00:00",
+      "date": "2026-12-29",
+      "hour": 8,
+      "pair": "EUR/USD",
+      "direction": "SELL",
+      "score": 100,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 1.06655,
+      "sl": 1.06735,
+      "tp1": 1.06576,
+      "tp2": 1.06497,
+      "reasons_ok": [
+        "MA20 < MA50 ✅",
+        "Prix t7t MA20 w MA50 ✅",
+        "RSI mzyan l SELL (44.4) ✅",
+        "Kser Low (Breakdown) ✅",
+        "Bougie 7amra (Bearish confirmation) ✅"
+      ],
+      "notes": "MA20 < MA50 ✅ | Prix t7t MA20 w MA50 ✅ | RSI mzyan l SELL (44.4) ✅ | Kser Low (Breakdown) ✅ | Bougie 7amra (Bearish confirmation) ✅"
     }
   ],
   "GC=F": "SELL|2026-12-23 09:45:00-05:00",
