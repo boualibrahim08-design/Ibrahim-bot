@@ -24,28 +24,6 @@
       "opened_at": "2026-12-29 16:00:00+00:00",
       "tp1_hit": false,
       "closed": false
-    },
-    {
-      "id": "GC=F|SELL|2026-12-30 07:00:00-05:00",
-      "sym": "GC=F",
-      "name": "XAU/USD",
-      "direction": "SELL",
-      "score": 100,
-      "reasons_ok": [
-        "MA20 < MA50 ✅",
-        "Prix t7t MA20 w MA50 ✅",
-        "RSI mzyan l SELL (37.4) ✅",
-        "Kser Low (Breakdown) ✅",
-        "Volume tale3 ✅"
-      ],
-      "entry": 3538.1,
-      "sl": 3556.06,
-      "tp1": 3520.14,
-      "tp2": 3502.19,
-      "decimals": 2,
-      "opened_at": "2026-12-30 07:00:00-05:00",
-      "tp1_hit": false,
-      "closed": false
     }
   ],
   "_closed_trades": [
@@ -1919,6 +1897,29 @@
         "Bougie 7amra (Bearish confirmation) ✅"
       ],
       "notes": "MA20 < MA50 ✅ | Prix t7t MA20 w MA50 ✅ | RSI mzyan l SELL (35.7) ✅ | Kser Low (Breakdown) ✅ | Bougie 7amra (Bearish confirmation) ✅"
+    },
+    {
+      "id": "GC=F|SELL|2026-12-30 07:00:00-05:00",
+      "date": "2026-12-30",
+      "hour": 9,
+      "pair": "XAU/USD",
+      "direction": "SELL",
+      "score": 100,
+      "result": "SL",
+      "riskUsd": 10,
+      "pnl": -10,
+      "entry": 3538.1,
+      "sl": 3556.06,
+      "tp1": 3520.14,
+      "tp2": 3502.19,
+      "reasons_ok": [
+        "MA20 < MA50 ✅",
+        "Prix t7t MA20 w MA50 ✅",
+        "RSI mzyan l SELL (37.4) ✅",
+        "Kser Low (Breakdown) ✅",
+        "Volume tale3 ✅"
+      ],
+      "notes": "MA20 < MA50 ✅ | Prix t7t MA20 w MA50 ✅ | RSI mzyan l SELL (37.4) ✅ | Kser Low (Breakdown) ✅ | Volume tale3 ✅"
     }
   ],
   "GC=F": "SELL|2026-12-30 07:00:00-05:00",
