@@ -2,30 +2,7 @@
   "_daily_date": "2026-12-30",
   "_daily_count": 2,
   "BTC-USD": "BUY|2026-12-19 14:30:00+00:00",
-  "_open_trades": [
-    {
-      "id": "USDCHF=X|BUY|2026-12-29 16:00:00+00:00",
-      "sym": "USDCHF=X",
-      "name": "USD/CHF",
-      "direction": "BUY",
-      "score": 100,
-      "reasons_ok": [
-        "MA20 > MA50 ✅",
-        "Prix fo9 MA20 w MA50 ✅",
-        "RSI mzyan l BUY (65.4) ✅",
-        "Kser High (Breakout) ✅",
-        "Bougie khadra (Bullish confirmation) ✅"
-      ],
-      "entry": 0.86763,
-      "sl": 0.86568,
-      "tp1": 0.86958,
-      "tp2": 0.87153,
-      "decimals": 5,
-      "opened_at": "2026-12-29 16:00:00+00:00",
-      "tp1_hit": true,
-      "closed": false
-    }
-  ],
+  "_open_trades": [],
   "_closed_trades": [
     {
       "id": "BTC-USD|BUY|2026-12-19 14:30:00+00:00",
@@ -1943,6 +1920,29 @@
         "Volume tale3 ✅"
       ],
       "notes": "MA20 < MA50 ✅ | Prix t7t MA20 w MA50 ✅ | RSI mzyan l SELL (37.2) ✅ | Kser Low (Breakdown) ✅ | Volume tale3 ✅"
+    },
+    {
+      "id": "USDCHF=X|BUY|2026-12-29 16:00:00+00:00",
+      "date": "2026-12-31",
+      "hour": 7,
+      "pair": "USD/CHF",
+      "direction": "BUY",
+      "score": 100,
+      "result": "TP2",
+      "riskUsd": 10,
+      "pnl": 20,
+      "entry": 0.86763,
+      "sl": 0.86568,
+      "tp1": 0.86958,
+      "tp2": 0.87153,
+      "reasons_ok": [
+        "MA20 > MA50 ✅",
+        "Prix fo9 MA20 w MA50 ✅",
+        "RSI mzyan l BUY (65.4) ✅",
+        "Kser High (Breakout) ✅",
+        "Bougie khadra (Bullish confirmation) ✅"
+      ],
+      "notes": "MA20 > MA50 ✅ | Prix fo9 MA20 w MA50 ✅ | RSI mzyan l BUY (65.4) ✅ | Kser High (Breakout) ✅ | Bougie khadra (Bullish confirmation) ✅"
     }
   ],
   "GC=F": "SELL|2026-12-30 11:00:00-05:00",
